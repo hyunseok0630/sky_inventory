@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SKY Commerce - Smart Management</title>
+    <title>SKY Commerce · 재고 관리</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         :root {
@@ -35,59 +35,6 @@
             display: none;
         }
 
-        #loginOverlay {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: var(--secondary);
-            z-index: 9000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            color: white;
-        }
-
-        .login-box {
-            background: white;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            text-align: center;
-            color: #333;
-            width: 300px;
-        }
-
-        .login-box h2 {
-            margin-top: 0;
-            color: var(--secondary);
-            margin-bottom: 20px;
-        }
-
-        .login-box input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            font-size: 16px;
-            text-align: center;
-        }
-
-        .login-box button {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .login-box button:hover { background: #02b04e; }
 
         #loadingOverlay {
             display: none;
@@ -429,18 +376,30 @@
             color: #495057;
         }
 
-        .tag-세미트론 { background: #fff3e0; color: #ef6c00; border-color: #ffe0b2; }
-        .tag-쿠팡 { background: #e3f2fd; color: #1976d2; border-color: #bbdefb; }
-        .tag-네이버 { background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9; }
-        .tag-컴퓨존 { background: #e8eaf6; color: #3f51b5; border-color: #c5cae9; }
-        .tag-SSG { background: #fce4ec; color: #c2185b; border-color: #f8bbd0; }
-        .tag-라운즈 { background: #e0f2f1; color: #00796b; border-color: #b2dfdb; }
-        .tag-금양 { background: #fff8e1; color: #f57f17; border-color: #ffecb3; }
-        .tag-GS { background: #f3e5f5; color: #4a148c; border-color: #e1bee7; }
-        .tag-11번가 { background: #fff0f0; color: #c0392b; border-color: #ffcccc; }
-        .tag-M몰 { background: #e0f7fa; color: #004187; border-color: #b2ebf2; }
-        .tag-이마트 { background: #fffde7; color: #f57f17; border-color: #fff59d; }
-        .tag-기타 { background: #f1f3f5; color: #495057; border-color: #ced4da; }
+        .channel-badge {
+            display:inline-flex; gap:6px; align-items:center; font-size:12px;
+            color:#253243; background:color-mix(in srgb, var(--channel) 9%, white);
+            border:1px solid color-mix(in srgb, var(--channel) 26%, white);
+            border-radius:7px; padding:5px 8px; overflow-wrap:anywhere;
+        }
+        .channel-badge::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--channel); flex:none; }
+        #sourceLegend, #defectSummary { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+        #sourceLegend button { cursor:pointer; font-family:inherit; }
+        #sourceLegend button[aria-pressed=true] { border-color:var(--channel); box-shadow:0 0 0 1px var(--channel); }
+        #sourceLegend button:hover { text-decoration:underline; }
+        .defect-panel { margin-top:18px; padding-top:16px; border-top:1px solid var(--border); }
+        .defect-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+        .defect-toolbar h3 { border:0; padding:0; margin:0 auto 0 0; }
+        .defect-toolbar select { width:auto; margin:0; }
+        #defectSummary span { padding:6px 10px; background:#fff2e7; color:#883b12; font-size:13px; border-radius:8px; }
+        #defectList { max-height:250px; overflow:auto; margin-top:10px; }
+        .defect-entry { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 0; border-top:1px solid var(--border); font-size:13px; overflow-wrap:anywhere; }
+        .defect-entry time { color:#60646b; font-size:12px; }
+        .defect-entry b { margin-right:auto; }
+        #defectForm .btn { margin-top:10px; color:white; background:#9f4423; }
+        #defectForm .btn:disabled { opacity:.5; }
+        #defectHelp { margin:8px 0 0; }
+        #saleSource, #aliasSource, #refundSource, #sourceFilter, #chartSource { border-left:4px solid var(--channel, #cbd5e1) !important; }
 
         input, select {
             width: 100%;
@@ -472,6 +431,16 @@
             padding: 12px;
             margin-top: 5px;
         }
+
+        #movementForm { border-top: 1px solid #e1e6ec; margin-top: 18px; padding-top: 15px; }
+        #movementForm h3 { margin: 0 0 6px; }
+        #movementHelp { margin: 0 0 12px; color: #475569; font-size: 13px; }
+        .movement-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+        .movement-fields label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 600; }
+        .movement-fields label[hidden] { display: none; }
+        .movement-fields select, .movement-fields input { width: 100%; min-width: 0; }
+        #movementSubmit { margin-top: 10px; background: var(--sample); color: white; }
+        #movementSubmit:disabled { opacity: .55; cursor: default; }
 
         .action-row {
             display: flex;
@@ -657,20 +626,90 @@
                 text-align: left;
             }
         }
+        .operation-nav { display:flex; flex-wrap:wrap; gap:6px; padding:5px; margin-bottom:16px; border-radius:10px; background:#eef2f6; }
+        .operation-nav button { flex:1 1 115px; border:0; border-radius:7px; padding:10px; background:transparent; color:#415368; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+        .operation-nav button[aria-pressed="true"] { background:white; color:#183b5c; box-shadow:0 1px 4px #142f4d20; }
+        .operation-panel[hidden] { display:none; }
+        .operation-help { margin:0 0 12px; color:#475569; font-size:13px; }
+        #movementForm { border:0; margin:0; padding:0; }
+        #refundSubmit { margin-top:10px; color:white; background:#285674; }
+        #refundSubmit:disabled { opacity:.55; cursor:default; }
+        .refund-tag { border-style:dashed; }
+        .inventory-dashboard { margin-bottom:20px; }
+        .dashboard-heading { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+        .dashboard-heading h2 { margin:0; font-size:clamp(23px,3vw,32px); }
+        #dashboardPeriod { font-size:13px; }
+        #sourceChart { list-style:none; padding:0; margin:16px 0 0; display:grid; gap:12px; }
+        #sourceChart li { display:grid; grid-template-columns:minmax(50px,1fr) minmax(50px,4fr) max-content; gap:12px; align-items:center; font-size:13px; overflow-wrap:anywhere; }
+        .source-track { position:relative; height:14px; background:#f2f3f5; border-radius:4px; }
+        .source-track::after { content:""; position:absolute; inset-block:-2px; left:var(--zero); border-left:1px solid #858990; }
+        .source-track i { position:absolute; height:100%; background:var(--channel); border-radius:2px; }
+        .source-track i.negative { background-image:repeating-linear-gradient(120deg, transparent 0 4px, #ffffff75 4px 6px); }
+        :root { --bg:#f5f5f7; --secondary:#1d1d1f; --border:#dedee3; --primary:#0066cc; --accent:#0071e3; --point:#375675; --sample:#52627f; }
+        body { font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif; color:#1d1d1f; }
+        .topbar { background:rgba(255,255,255,.94); backdrop-filter:blur(18px); box-shadow:none; }
+        .card,.inventory-dashboard { background:#fff; color:#1d1d1f; border:1px solid #e4e4e8; border-radius:20px; box-shadow:0 4px 18px rgba(30,30,40,.04); }
+        .inventory-dashboard { padding:clamp(16px,3vw,36px); }
+        .dashboard-heading h2 { color:#1d1d1f; letter-spacing:-.055em; }
+        #dashboardPeriod,.dashboard-empty { color:#66666d; }
+
+        .operation-nav { border-radius:14px; background:#f2f2f5; }
+        .summary { background:#f5f5f7; color:#222; border-radius:14px; }
+        #sourceChart { max-height:310px; overflow:auto; }
+        .inventory-scroll { overflow:auto; }
+        .inventory-scroll table { min-width:680px; }
+        #movementOriginField[hidden] { display:none; }
+        .operation-nav button { flex-basis:76px; }
+        #excelIssues { white-space:pre-wrap; max-height:180px; overflow:auto; font-size:13px; color:#963b1a; }
+        #startError { padding:24px; text-align:center; }
+        .single-layout { grid-template-columns:minmax(260px, 1fr) minmax(0, 2fr); }
+        @media(max-width:850px) { .single-layout { grid-template-columns:1fr; } }
+        #mainTable td { font-variant-numeric:tabular-nums; }
+        .source-field, #aliasForm label { display:grid; gap:6px; font-size:13px; font-weight:600; margin:0 0 12px; }
+        #aliasForm textarea { box-sizing:border-box; resize:vertical; font:inherit; font-weight:400; line-height:1.6; border:1px solid var(--border); border-radius:10px; padding:10px; width:100%; }
+        #aliasForm :is(input, select), .source-field input { margin:0; }
+        #aliasList { list-style:none; padding:0; max-height:180px; overflow:auto; }
+        #aliasList li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; overflow-wrap:anywhere; }
+        #aliasList button { background:transparent; border:none; color:#b3342c; white-space:nowrap; cursor:pointer; }
+        #aliasStatus { font-size:13px; line-height:1.6; color:#46556a; overflow-wrap:anywhere; }
+        .sale-import { border-top:1px solid var(--border); margin-top:18px; padding-top:16px; }
+        .multi-sale-row select { min-width:0; }
+        .multi-sale-row button { width:auto; }
+        [hidden] { display:none !important; }
+        #loginOverlay { min-height:calc(100svh - 48px); display:grid; place-items:center; }
+        #loginBox { background:#fff; padding:44px 38px 34px; width:min(100%,398px); border-radius:28px; box-shadow:0 12px 44px #1c344312; }
+        #loginBox svg { width:52px; height:52px; display:block; margin:0 auto 24px; }
+        #loginBox h1 { font-size:28px; margin:0; text-align:center; letter-spacing:-.8px; color:#1d1d1f; }
+        #loginBox p { text-align:center; color:#61616a; font-size:14px; margin:9px 0 30px; }
+        #loginBox label { font-size:13px; font-weight:600; }
+        #loginPin, #loginBox button { display:block; width:100%; height:48px; font-size:16px; border-radius:13px; }
+        #loginPin { padding:0 14px; margin:8px 0 14px; border:1px solid #bfc2c9; }
+        #loginPin:focus { outline:3px solid #0071e332; border-color:#0071e3; }
+        #loginBox button { background:#0071e3; color:white; border:0; cursor:pointer; font-weight:600; }
+        #loginBox button:hover { background:#0066cc; }
+        #loginBox #loginError { color:#b42318; margin:16px 0 0; line-height:1.5; }
+        #loginError:empty { display:none; }
+        #logout { background:transparent; border:0; color:#555861; cursor:pointer; padding:8px; }
+        #loadingOverlay { z-index:100000; }
     </style>
 </head>
 <body>
 
-<div id="loginOverlay">
-    <div class="login-box">
-        <h2>🔒 시스템 접속</h2>
-        <p style="font-size:13px; color:#666; margin-bottom:20px;">시스템에 접근하려면 비밀번호를 입력하세요.</p>
-        <input type="password" id="loginPin" placeholder="비밀번호 입력" onkeypress="if(event.keyCode===13) checkLogin()">
-        <button onclick="checkLogin()">로그인</button>
-    </div>
-</div>
+<main id="loginOverlay" hidden>
+    <form id="loginBox" onsubmit="login(event)">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#0071e3"/><path fill="none" stroke="white" stroke-width="2.1" stroke-linejoin="round" d="M12 18 26 11 40 18V34L26 41 12 34ZM12 18 26 25 40 18M26 25V41M19 14.5 33 21.5V28"/></svg>
+        <h1>SKY Commerce</h1>
+        <p>재고 관리 시스템</p>
+        <label for="loginPin">비밀번호</label>
+        <input type="password" id="loginPin" autocomplete="current-password" required placeholder="비밀번호 입력">
+        <button type="submit">로그인</button>
+        <p id="loginError" role="alert"></p>
+    </form>
+</main>
 
-<div id="loadingOverlay">☁️ 데이터를 동기화하고 있습니다...</div>
+<div id="startError" hidden><p id="startMessage"></p><button class="btn" onclick="loadFromCloud()">다시 연결</button></div>
+
+<div id="loadingOverlay">재고를 동기화하고 있습니다…</div>
 
 <div class="container" id="mainContainer">
     <div class="topbar">
@@ -679,8 +718,9 @@
             <div class="topbar-sub">입력은 항상 당일 저장 / 조회는 선택 기간 기준</div>
         </div>
         <div class="topbar-nav">
-            <button class="nav-btn active" data-page-btn="page1" onclick="switchPage('page1')">1페이지 · 조회</button>
-            <button class="nav-btn" data-page-btn="page2" onclick="switchPage('page2')">2페이지 · 등록/반영</button>
+            <button class="nav-btn active" data-page-btn="page1" onclick="switchPage('page1')">재고 현황</button>
+            <button class="nav-btn" data-page-btn="page2" onclick="switchPage('page2')">등록 및 수정</button>
+            <button id="logout" hidden onclick="if (!isSaving) location.reload()">로그아웃</button>
         </div>
     </div>
 
@@ -700,18 +740,24 @@
     </div>
 
     <section id="page1" class="page active">
-        <div class="page-title-wrap">
-            <div>
-                <div class="page-title">재고 및 히스토리 조회</div>
-                <div class="page-desc">재고표는 단가 높은 순 정렬이며, 지정 기간의 합계 데이터가 표시됩니다.</div>
-            </div>
-        </div>
+        <section class="inventory-dashboard" aria-labelledby="dashboardTitle">
+            <header class="dashboard-heading">
+                <h2 id="dashboardTitle">품목별 판매 분석</h2>
+                <span id="dashboardPeriod"></span>
+            </header>
+            <label>판매처 <select id="chartSource" style="width:auto" onchange="const range=getViewRange();renderSourceDashboard(range.start,range.end)"></select></label>
+            <label>표시 지표 <select id="sourceMetric" style="width:auto" onchange="const range=getViewRange();renderSourceDashboard(range.start,range.end)">
+                <option value="sales">판매 수량</option><option value="revenue">순매출</option><option value="refunds">반품 수량</option><option value="net">순판매 수량</option>
+            </select></label>
+            <div id="sourceLegend" aria-label="판매처 필터"></div>
+            <ul id="sourceChart" aria-labelledby="dashboardTitle"></ul>
+        </section>
 
         <div class="main-layout">
             <div>
                 <div class="card">
                     <div class="inventory-header">
-                        <h3 style="margin:0; border:none; padding:0;">4. 실시간 재고 및 매출 현황</h3>
+                        <h3 style="margin:0; border:none; padding:0;">재고 및 매출 현황</h3>
                         <div style="display:flex; gap:8px; flex:1; justify-content:flex-end; align-items:center; flex-wrap:wrap;">
                             <div class="search-box">
                                 <input type="text" id="inventorySearch" placeholder="품목명 검색..." oninput="render()">
@@ -721,38 +767,51 @@
                         </div>
                     </div>
 
-                    <table>
+                    <div class="inventory-scroll"><table>
                         <thead>
                             <tr>
                                 <th>품목명</th>
                                 <th>단가</th>
                                 <th>입고(기간)</th>
-                                <th>판매(기간)</th>
-                                <th>현재고</th>
-                                <th>매출액</th>
+                                <th>순판매(기간)</th>
+                                <th>전체 반품(기간)</th><th>일반 반품 잔량</th><th>현재고</th>
+                                <th>순매출액</th>
                             </tr>
                         </thead>
                         <tbody id="mainTable"></tbody>
-                    </table>
+                    </table></div>
 
-                    <div class="summary">선택 기간 매출 합계: <br><span id="totalSales">0</span>원</div>
+                    <div class="summary">선택 기간 순매출: <br><span id="totalSales">0</span>원</div>
+                    <section class="defect-panel" aria-labelledby="defectTitle">
+                        <div class="defect-toolbar">
+                            <h3 id="defectTitle">기간별 불량 내역</h3>
+                            <select id="defectFilter" aria-label="불량 발생 구분" onchange="renderDefects()">
+                                <option value="">전체</option>
+                                <option value="return">반품</option>
+                                <option value="stock">보유 재고</option>
+                            </select>
+                            <button type="button" class="btn" style="background:var(--secondary);color:white;" onclick="exportDefects()">불량 내역 엑셀</button>
+                        </div>
+                        <div id="defectSummary"></div>
+                        <div id="defectList"></div>
+                    </section>
                 </div>
             </div>
 
             <div>
                 <div class="card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-                        <h3 style="margin:0; border:none;">5. 전체 히스토리</h3>
+                        <h3 style="margin:0; border:none;">거래 내역</h3>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <button class="btn" style="background:var(--sample); color:white; font-size:12px;" onclick="exportSampleExcel()">미반납(샘플/AS) 엑셀다운</button>
-                            <button class="btn" style="background:var(--secondary); color:white; font-size:12px;" onclick="exportMonthlySalesExcel()">판매내역 엑셀다운</button>
+                            <button class="btn" style="background:var(--sample); color:white; font-size:12px;" onclick="exportSampleExcel()">샘플·교환 엑셀</button>
+                            <button class="btn" style="background:var(--secondary); color:white; font-size:12px;" onclick="exportMonthlySalesExcel()">판매·반품 엑셀</button>
                         </div>
                     </div>
 
                     <div class="history-layout">
                         <div>
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-                                <div style="font-weight:bold; color:var(--point);">🛒 판매 내역</div>
+                                <div style="font-weight:bold; color:var(--point);">판매·반품 내역</div>
                                 <select id="sourceFilter" onchange="updateSalesHistoryView()" style="width:130px; height:26px; padding:2px 5px; font-size:12px; border:1px solid var(--border); border-radius:4px; color:var(--secondary); font-weight:bold; outline:none;">
                                     <option value="">모든 판매처</option>
                                 </select>
@@ -764,7 +823,7 @@
                             <div id="inHistoryContainer" class="history-list"></div>
                         </div>
                         <div>
-                            <div style="font-weight:bold; color:var(--sample); margin-bottom:5px;">🎁 샘플 / 교환 / A/S 내역</div>
+                            <div style="font-weight:bold; color:var(--sample); margin-bottom:5px;">샘플·교환 내역</div>
                             <div id="sampleHistoryContainer" class="history-list"></div>
                         </div>
                         <div>
@@ -780,15 +839,15 @@
     <section id="page2" class="page">
         <div class="page-title-wrap">
             <div>
-                <div class="page-title">등록 / 매칭 / 반영</div>
-                <div class="page-desc">판매, 샘플, 입고, 재고조정은 모두 오늘 날짜로 저장됩니다.</div>
+                <div class="page-title">품목 및 거래 등록</div>
+                <div class="page-desc">거래는 오늘 날짜로 저장됩니다.</div>
             </div>
         </div>
 
         <div class="single-layout">
             <div>
                 <div class="card">
-                    <h3>1. 신규 품목 등록</h3>
+                    <h3>품목 등록</h3>
                     <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px;">
                         <input type="text" id="mName" placeholder="품목명">
                         <input type="number" id="mPrice" placeholder="단가" value="0">
@@ -798,65 +857,115 @@
                 </div>
 
                 <div class="card">
-                    <h3>2. 플랫폼 상품 매칭 설정</h3>
-                    <input type="text" id="exName" placeholder="엑셀 상품명 붙여넣기 (옵션 포함)">
-                    <div id="itemChecks" class="check-area"></div>
-                    <button class="btn btn-main" style="background:var(--accent);" onclick="addMap()">매치 저장</button>
-                    <button class="btn" style="width:100%; background:#636e72; color:white; margin-top:8px;" onclick="openMapModal()">📋 매칭 규칙 확인/삭제</button>
+                    <h3>판매처별 엑셀 상품명 연결</h3>
+                    <p class="operation-help">한 품목에 연결할 상품명을 한 줄에 하나씩 붙여넣으세요. 옵션을 구분하려면 상품명 뒤에 옵션을 붙이세요.</p>
+                    <form id="aliasForm">
+                        <label>판매처<input id="aliasSource" list="sourceNames" placeholder="판매처 선택 또는 직접 입력" required></label>
+                        <label>재고 품목<select id="aliasItem" required></select></label>
+                        <label>엑셀 상품명<textarea id="aliasNames" rows="4" required placeholder="상품명 A&#10;상품명 B&#10;상품명 C"></textarea></label>
+                        <button type="submit" class="btn btn-main">상품명 일괄 연결</button>
+                    </form>
+                    <div id="aliasStatus" role="status"></div>
+                    <ul id="aliasList" aria-label="저장된 상품명 연결"></ul>
                 </div>
             </div>
 
             <div>
                 <div class="card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; gap:8px; flex-wrap:wrap;">
-                        <h3 style="margin:0; border:none;">3. 판매 및 샘플/기타 반영</h3>
+                        <h3 style="margin:0; border:none;">거래 등록</h3>
                         <button id="undoBtn" class="btn" style="background:var(--danger); color:white; font-size:12px; height:32px; padding:0 15px;" onclick="undoLastAction()" disabled>↩️ 방금 전 되돌리기</button>
                     </div>
 
                     <div id="needsRefreshNotice" style="display:none; background:#fff3cd; color:#856404; border:1px solid #ffeaa7; padding:10px 12px; border-radius:8px; margin-bottom:10px; font-size:13px; font-weight:bold;">⚠️ 새로고침 필요: 다른 기기에서 데이터가 변경되었습니다. 품목 반영 전 내용을 확인하세요.</div>
-                    <div style="font-weight:bold; color:var(--point); margin-bottom:8px; font-size:13px;">🛒 판매 반영 (당일 저장 / 매출포함 / 재고차감)</div>
-                    <div id="multiSaleRows"></div>
+                    <nav class="operation-nav" aria-label="거래 종류">
+                        <button type="button" aria-controls="salePanel" aria-pressed="true">판매</button>
+                        <button type="button" aria-controls="refundForm" aria-pressed="false">반품</button>
+                        <button type="button" data-action="sample" aria-controls="movementForm" aria-pressed="false">샘플</button>
+                        <button type="button" data-action="exchange" aria-controls="movementForm" aria-pressed="false">교환</button>
+                        <button type="button" aria-controls="defectForm" aria-pressed="false">재고 불량</button>
+                    </nav>
+                    <section id="salePanel" class="operation-panel" aria-label="판매 등록">
+                        <datalist id="sourceNames"></datalist>
+                        <label class="source-field">판매처
+                            <input id="saleSource" list="sourceNames" placeholder="판매처 선택 또는 직접 입력" autocomplete="off">
+                        </label>
+                        <div id="multiSaleRows"></div>
 
-                    <div class="action-row" style="margin-top:10px;">
-                        <button class="btn" style="background:#636e72; color:white; flex:1;" onclick="addSaleRow()">+ 행 추가</button>
-                        <button class="btn" style="background:var(--point); color:white; flex:2;" onclick="applyMultiDirectSale()">일괄 판매 반영</button>
-                    </div>
+                        <div class="action-row" style="margin-top:10px;">
+                            <button class="btn" style="background:#636e72; color:white; flex:1;" onclick="addSaleRow()">+ 품목 추가</button>
+                            <button class="btn" style="background:var(--point); color:white; flex:2;" onclick="applyMultiDirectSale()">일괄 판매 반영</button>
+                        </div>
 
-                    <div class="action-row">
-                        <input type="file" id="exFile" accept=".xlsx, .xls, .csv" style="flex:3;">
-                        <button class="btn" style="background:var(--secondary); color:white; flex:1;" onclick="loadExcel()">엑셀 일괄반영</button>
-                    </div>
+                        <div class="sale-import">
+                            <p class="operation-help">엑셀은 위 판매처로 일괄 반영합니다. 비워 두면 파일명에서 판매처를 찾습니다.</p>
+                            <div id="excelIssues" role="status"></div>
+                        </div>
+                        <div class="action-row">
+                            <input type="file" id="exFile" accept=".xlsx, .xls, .csv" style="flex:3;">
+                            <button class="btn" style="background:var(--secondary); color:white; flex:1;" onclick="loadExcel()">엑셀 일괄반영</button>
+                        </div>
 
-                    <hr style="border:0; border-top:1px dashed #ccc; margin:20px 0;">
+                    </section>
 
-                    <div style="font-weight:bold; color:var(--sample); margin-bottom:8px; font-size:13px;">🎁 샘플 출고 (당일 저장 / 매출제외 / 재고차감)</div>
-                    <div class="action-row">
-                        <select id="sampleItemSelect" style="flex:2;"></select>
-                        <input type="number" id="sampleQty" value="1" min="1" style="flex:1;">
-                        <input type="text" id="sampleDest" placeholder="제공처 수기입력" style="flex:1.5;">
-                        <button class="btn" style="background:var(--sample); color:white; flex:1;" onclick="applySample()">출고</button>
-                    </div>
+                    <form id="refundForm" class="operation-panel" aria-label="판매 반품 등록" hidden>
+                        <p class="operation-help" id="refundHelp">모든 반품은 순판매와 순매출에서 차감합니다. 일반 반품만 샘플로 출고할 수 있습니다.</p>
+                        <div class="movement-fields">
+                            <label>품목
+                                <select id="refundItem" required></select>
+                            </label>
+                            <label>판매처
+                                <select id="refundSource" required></select>
+                            </label>
+                            <label>반품 사유
+                                <select id="refundReason">
+                                    <option value="">일반 반품</option>
+                                    <option>불량</option>
+                                    <option>접촉불량</option>
+                                    <option>파손</option>
+                                    <option>기타 불량</option>
+                                </select>
+                            </label>
+                            <label>반품 수량
+                                <input id="refundQty" type="number" min="1" step="1" value="1" required>
+                            </label>
+                        </div>
+                        <input id="refundMemo" type="text" aria-label="반품 메모" placeholder="상세 사유 또는 메모 (선택)">
+                        <button id="refundSubmit" class="btn" type="submit" aria-describedby="refundHelp">반품 저장</button>
+                    </form>
 
-                    <div style="font-weight:bold; color:#2980b9; margin-bottom:8px; font-size:13px; margin-top:10px;">🛠️ 교환 / A/S / 파손 출고 (당일 저장 / 매출제외 / 재고차감)</div>
-                    <div class="action-row">
-                        <select id="asItemSelect" style="flex:2;"></select>
-                        <input type="number" id="asQty" value="1" min="1" style="flex:0.8;">
-                        <select id="asTypeSelect" style="flex:1.2;">
-                            <option value="교환">교환</option>
-                            <option value="A/S">A/S</option>
-                            <option value="파손/불량">파손/불량</option>
-                        </select>
-                        <input type="text" id="asDest" placeholder="고객명/사유" style="flex:1.5;">
-                        <button class="btn" style="background:#2980b9; color:white; flex:1;" onclick="applyAS()">출고</button>
-                    </div>
+                    <form id="defectForm" class="operation-panel" hidden>
+                        <div class="movement-fields">
+                            <label>품목<select id="defectItem" required></select></label>
+                            <label>불량 유형<select id="defectReason" required></select></label>
+                            <label>수량<input id="defectQty" type="number" min="1" step="1" value="1" required></label>
+                        </div>
+                        <input id="defectMemo" type="text" aria-label="불량 메모" placeholder="상세 증상 또는 메모 (선택)">
+                        <p id="defectHelp" class="operation-help" aria-live="polite"></p>
+                        <button id="defectSubmit" type="submit" class="btn">불량으로 분리</button>
+                    </form>
 
-                    <div style="font-weight:bold; color:var(--primary); margin-bottom:8px; font-size:13px; margin-top:10px;">🔄 샘플 / 교환 / A/S 반납 (당일 저장 / 재고회복)</div>
-                    <div class="action-row">
-                        <select id="sampleInItemSelect" style="flex:2;"></select>
-                        <input type="number" id="sampleInQty" value="1" min="1" style="flex:1;">
-                        <input type="text" id="sampleInDest" placeholder="반납처/사유 (선택)" style="flex:1.5;">
-                        <button class="btn" style="background:var(--primary); color:white; flex:1;" onclick="applySampleIn()">반납</button>
-                    </div>
+                    <form id="movementForm" class="operation-panel" hidden>
+                        <div class="movement-fields">
+                            <label id="movementOriginField">출고 재고
+                                <select id="movementOrigin">
+                                    <option value="stock">판매 가능 재고</option>
+                                    <option value="refund">일반 반품 보관분</option>
+                                </select>
+                            </label>
+                            <label>품목
+                                <select id="movementItem" required></select>
+                            </label>
+                            <label>수량
+                                <input id="movementQty" type="number" min="1" step="1" value="1" required>
+                            </label>
+                            <label id="movementDestField"><span id="movementDestLabel">제공처 (선택)</span>
+                                <input id="movementDest" type="text">
+                            </label>
+                        </div>
+                        <p id="movementHelp" aria-live="polite"></p>
+                        <button id="movementSubmit" class="btn" type="submit">샘플 출고</button>
+                    </form>
 
                     <div id="actionLog" class="log-area">
                         <div class="log-entry log-info">> 시스템 준비 완료.</div>
@@ -910,13 +1019,6 @@
     </div>
 </div>
 
-<div id="mapModal" class="modal-overlay">
-    <div class="modal-content" style="width:500px;">
-        <h3 style="width:100%; text-align:center; margin-top:0;">매칭 규칙 관리</h3>
-        <div id="mapList" style="max-height:300px; overflow-y:auto; margin-bottom:15px; font-size:13px;"></div>
-        <button class="btn" style="width:100%; background:#eee;" onclick="closeMapModal()">닫기</button>
-    </div>
-</div>
 
 <div id="lowStockModal" class="modal-overlay">
     <div class="modal-content" style="width:400px; max-height:80vh; display:flex; flex-direction:column;">
@@ -928,17 +1030,17 @@
 </div>
 
 <script>
-    const G_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqJqMC77LUuiLfMY96tsqwO3Y8SgExGVaxhsPqJoHjGgiJScq_LKH2f3kwLOX_Aeal/exec";
 
     let db_master = [];
-    let db_map = [];
+
     let db_history = [];
     let db_in_history = [];
     let db_sample_history = [];
     let db_adjust_history = [];
+    let db_aliases = [];
 
     let backup_state = null;
-    let authPin = "";
+
     let hasCheckedLowStock = false;
     let selectedStartDate = "";
     let selectedEndDate = "";
@@ -946,8 +1048,10 @@
     let pollingTimer = null;
     let isSaving = false;
     let needsRefresh = false;
-    let lastKnownTs = "";
-    const POLL_INTERVAL = 10000; // 10초
+    let version = null;
+    let reading = false;
+    let confirmed = null;
+    const POLL_INTERVAL = 60000;
 
     function toggleLoading(show) {
         document.getElementById('loadingOverlay').style.display = show ? 'block' : 'none';
@@ -1032,17 +1136,12 @@
         logArea.prepend(entry);
     }
 
-    const cleanStr = s => String(s).replace(/\s+/g, '').replace(/[\[\]"]/g, '');
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[ch]);
 
     function saveStateForUndo() {
-        backup_state = {
-            master: JSON.parse(JSON.stringify(db_master)),
-            history: JSON.parse(JSON.stringify(db_history)),
-            inHistory: JSON.parse(JSON.stringify(db_in_history)),
-            sampleHistory: JSON.parse(JSON.stringify(db_sample_history)),
-            adjustHistory: JSON.parse(JSON.stringify(db_adjust_history)),
-            map: JSON.parse(JSON.stringify(db_map))
-        };
+        backup_state = JSON.parse(JSON.stringify(inventoryData()));
         const undoBtn = document.getElementById('undoBtn');
         if (undoBtn) undoBtn.disabled = false;
     }
@@ -1070,10 +1169,10 @@
         needsRefresh = false;
     }
 
-    // ── 자동 폴링: 30초마다 서버 데이터 확인 후 변경사항 있으면 자동 렌더링
+
     function startPolling() {
         if (pollingTimer) clearInterval(pollingTimer);
-        // 08:30~17:00 업무시간에만 10초 폴링, 그 외 자동 폴링 중단
+
         pollingTimer = setInterval(function() {
             const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
             const hhmm = now.getHours() * 60 + now.getMinutes();
@@ -1085,276 +1184,189 @@
         }, POLL_INTERVAL);
     }
 
-    async function pollFromCloud() {
-        if (isSaving) return;
-        try {
-            // lastDate만 가져와서 비교 (데이터 전체 비교 방지)
-            const fetchUrl = G_SCRIPT_URL + "?ts=" + new Date().getTime() + "&pin=" + authPin;
-            const resp = await fetch(fetchUrl);
-            const data = await resp.json();
-            if (data.error) return;
-
-            // 서버 저장 시각이 내가 마지막으로 저장/로드한 시각보다 최신이면 변경된 것
-            const serverTs = data.lastSaveTs || "";
-            if (serverTs && serverTs !== lastKnownTs) {
-                lastKnownTs = serverTs;
-                // 데이터 반영
-                db_master = data.master || [];
-                db_map = (data.map || []).map(m => {
-                    let t = m.targets || [];
-                    if (typeof t === 'string') { try { t = JSON.parse(t); } catch(e) { t = t.split(','); } }
-                    if (!Array.isArray(t)) t = [t];
-                    t = t.map(x => String(x).replace(/[\[\]"]/g, '').trim()).filter(x => x && x !== 'undefined' && x !== 'null');
-                    return { exName: String(m.exName || '').trim(), targets: t };
-                }).filter(m => m.exName);
-                db_history = (data.history || []).map(h => {
-                    let d = h.date || getToday();
-                    if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                    return { ...h, date: d, name: h.name || '알수없음' };
-                });
-                db_in_history = (data.inHistory || []).map(h => {
-                    let d = h.date || getToday();
-                    if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                    return { ...h, date: d };
-                });
-                db_sample_history = (data.sampleHistory || []).map(h => {
-                    let d = h.date || getToday();
-                    if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                    return { ...h, date: d, name: h.name || '알수없음' };
-                });
-                db_adjust_history = (data.adjustHistory || []).map(h => {
-                    let d = h.date || getToday();
-                    if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                    return { ...h, date: d, name: h.name || '알수없음', before: parseInt(h.before || 0), after: parseInt(h.after || 0), memo: h.memo || '' };
-                });
-                needsRefresh = true;
-                render();
-                showRefreshBanner();
-                addLog("🔄 다른 기기에서 변경된 데이터가 자동 반영되었습니다.", "info");
-            }
-        } catch (e) {
-            // 폴링 실패는 조용히 무시
-        }
+    function inventoryData() {
+        return { master:db_master, history:db_history, inHistory:db_in_history,
+            sampleHistory:db_sample_history, adjustHistory:db_adjust_history, aliases:db_aliases };
     }
 
-    function checkLogin() {
-        const inputPin = document.getElementById('loginPin').value;
-        if (!inputPin) {
-            alert("비밀번호를 입력하세요.");
-            return;
-        }
-        authPin = inputPin;
-        document.getElementById('loginOverlay').style.display = 'none';
-        document.getElementById('mainContainer').style.display = 'block';
-        loadFromCloud();
-    }
-
-    async function undoLastAction() {
-        if (!backup_state) return;
-
-        toggleLoading(true);
-        db_master = backup_state.master;
-        db_history = backup_state.history;
-        db_in_history = backup_state.inHistory;
-        db_sample_history = backup_state.sampleHistory;
-        db_adjust_history = backup_state.adjustHistory;
-        db_map = backup_state.map;
-
-        backup_state = null;
-        document.getElementById('undoBtn').disabled = true;
-
-        try {
-            const resp = await fetch(G_SCRIPT_URL, {
-                method: "POST",
-                body: JSON.stringify({
-                    action: "save",
-                    pin: authPin,
-                    master: db_master,
-                    map: db_map,
-                    history: db_history,
-                    inHistory: db_in_history,
-                    sampleHistory: db_sample_history,
-                    adjustHistory: db_adjust_history,
-                    lastDate: getToday(),
-                    lastMonth: getCurrentMonth()
-                })
+    function applyData(data) {
+        const keys = ['master', 'history', 'inHistory', 'sampleHistory', 'adjustHistory'];
+        if (!keys.every(key => Array.isArray(data[key]))) throw new Error('재고 백업 형식을 확인하세요.');
+        const parsed = {};
+        for (const key of keys) {
+            parsed[key] = data[key].map(row => {
+                const item = { ...row, name:String(row.name || '') };
+                if (!item.name) throw new Error('품목명이 누락되었습니다.');
+                if (key !== 'master') {
+                    item.date = String(row.date || '');
+                    if (item.date.includes('T')) item.date = normalizeDateFromISO(item.date);
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(item.date)) throw new Error('날짜 형식 오류 ' + item.date);
+                }
+                for (const field of ['qty','before','after','price','sold','inQty']) {
+                    if (field in item) item[field] = Number(item[field]) || 0;
+                }
+                return item;
             });
-            const result = await resp.json();
-            if (result.error) throw new Error(result.error);
-
-            addLog("⚠️ 방금 전 1건의 작업이 정확히 취소(되돌리기) 되었습니다.", "warning");
-            render();
-        } catch (e) {
-            addLog("되돌리기 실패: " + e.message, "danger");
         }
-        toggleLoading(false);
+        const aliases = data.aliases ?? [];
+        if (!Array.isArray(aliases)) throw new Error('상품명 연결 데이터를 확인하세요.');
+        db_aliases = aliases.map(row => ({name:row.name, source:row.source, memo:row.memo}));
+        db_master = parsed.master;
+        db_history = parsed.history;
+        db_in_history = parsed.inHistory;
+        db_sample_history = parsed.sampleHistory;
+        db_adjust_history = parsed.adjustHistory;
+    }
+
+    // Apps Script dialogs and GitHub Pages share one versioned inventory.
+    const inSheet = typeof google !== 'undefined' && !!google.script?.run;
+    const G_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqJqMC77LUuiLfMY96tsqwO3Y8SgExGVaxhsPqJoHjGgiJScq_LKH2f3kwLOX_Aeal/exec";
+    let authPin = '';
+
+    async function inventoryRequest(action, previous, data) {
+        if (inSheet) {
+            return new Promise((resolve, reject) => {
+                const api = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+                if (action === 'readInventory') api.readInventory(previous);
+                else api.writeInventory(data, previous);
+            });
+        }
+        if (!authPin) throw new Error('로그인이 필요합니다.');
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 90000);
+        try {
+            const response = await fetch(G_SCRIPT_URL, {
+                method:'POST', cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer',
+                signal:controller.signal, body:JSON.stringify({action, pin:authPin, previous, data})
+            });
+            if (!response.ok) throw new Error('서버 응답 오류 ' + response.status);
+            const body = await response.json();
+            if (body.error) throw new Error(body.error);
+            if (body.api !== 'sky-v2' || !('result' in body)) throw new Error('서버 버전을 확인해 주세요.');
+            const result = body.result;
+            if (action === 'writeInventory' && (!result || typeof result !== 'string')) {
+                throw new Error('저장 확인을 받지 못했습니다.');
+            }
+            return result;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function readSheet(previous) {
+        return inventoryRequest('readInventory', previous);
+    }
+
+    async function login(event) {
+        event.preventDefault();
+        if (isSaving) return;
+        const field = document.getElementById('loginPin');
+        if (!field.value) return;
+        authPin = field.value;
+        field.value = '';
+        document.getElementById('loginError').textContent = '';
+        await loadFromCloud();
+        if (!confirmed) {
+            authPin = '';
+            field.focus();
+        }
+    }
+
+    async function pollFromCloud() {
+        if (reading || isSaving || document.hidden) return;
+        reading = true;
+        const expected = version;
+        try {
+            const result = await readSheet(expected);
+            if (result && !isSaving && expected === version) {
+                applyData(result.data);
+                version = result.version;
+                confirmed = JSON.stringify(inventoryData());
+                backup_state = null;
+                document.getElementById('undoBtn').disabled = true;
+                render();
+                needsRefresh = true;
+                showRefreshBanner();
+            }
+        } catch (error) {
+            addLog(error.message, 'danger');
+        } finally {
+            reading = false;
+        }
     }
 
     async function loadFromCloud() {
-        toggleLoading(true);
-        try {
-            const fetchUrl = G_SCRIPT_URL + "?ts=" + new Date().getTime() + "&pin=" + authPin;
-            const resp = await fetch(fetchUrl);
-            const data = await resp.json();
-
-            if (data.error) {
-                document.getElementById('mainContainer').style.display = 'none';
-                document.getElementById('loginOverlay').style.display = 'flex';
-                document.getElementById('loginPin').value = '';
-                alert("⚠️ " + data.error);
-                toggleLoading(false);
-                return;
-            }
-
-            db_master = data.master || [];
-
-            db_map = (data.map || []).map(m => {
-                let t = m.targets || [];
-                if (typeof t === 'string') {
-                    try { t = JSON.parse(t); } catch(e) { t = t.split(','); }
-                }
-                if (!Array.isArray(t)) t = [t];
-                t = t.map(x => String(x).replace(/[\[\]"]/g, '').trim()).filter(x => x && x !== 'undefined' && x !== 'null');
-                return { exName: String(m.exName || '').trim(), targets: t };
-            }).filter(m => m.exName);
-
-            db_history = (data.history || []).map(h => {
-                let d = h.date || getToday();
-                if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                return { ...h, date: d, name: h.name || '알수없음' };
-            });
-
-            db_in_history = (data.inHistory || []).map(h => {
-                let d = h.date || getToday();
-                if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                return { ...h, date: d };
-            });
-
-            db_sample_history = (data.sampleHistory || []).map(h => {
-                let d = h.date || getToday();
-                if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                return { ...h, date: d, name: h.name || '알수없음' };
-            });
-
-            db_adjust_history = (data.adjustHistory || []).map(h => {
-                let d = h.date || getToday();
-                if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                return {
-                    ...h,
-                    date: d,
-                    name: h.name || '알수없음',
-                    before: parseInt(h.before || 0),
-                    after: parseInt(h.after || 0),
-                    memo: h.memo || ''
-                };
-            });
-
-            // 서버 저장 시각 기록 (폴링 비교용)
-            lastKnownTs = data.lastSaveTs || "";
-
-            const today = getToday();
-
-            const monthStart = getMonthStart(today);
-            selectedStartDate = selectedStartDate || monthStart;
-            selectedEndDate = selectedEndDate || today;
-
-            document.getElementById('startDatePicker').value = selectedStartDate;
-            document.getElementById('endDatePicker').value = selectedEndDate;
-            document.getElementById('currentDateDisp').innerText = `${selectedStartDate} ~ ${selectedEndDate}`;
-
-            backup_state = null;
-            document.getElementById('undoBtn').disabled = true;
-
-            render();
-
-            if (!hasCheckedLowStock) {
-                checkLowStock(false);
-                hasCheckedLowStock = true;
-            }
-
-            // 자동 폴링 시작 (최초 로드 시 1회만)
-            if (!pollingTimer) startPolling();
-
-        } catch (e) {
-            document.getElementById('mainContainer').style.display = 'none';
-            document.getElementById('loginOverlay').style.display = 'flex';
-            alert("서버 연결 실패!\n1. 앱스 스크립트 '새 버전 배포'를 다시 확인해주세요.\n2. 콘솔창에 자세한 에러가 있습니다.");
-            console.error(e);
-        }
-        toggleLoading(false);
-    }
-
-    async function saveToCloud() {
+        if (isSaving) return;
         isSaving = true;
         toggleLoading(true);
         try {
-            const resp = await fetch(G_SCRIPT_URL, {
-                method: "POST",
-                body: JSON.stringify({
-                    action: "save",
-                    pin: authPin,
-                    master: db_master,
-                    map: db_map,
-                    history: db_history,
-                    inHistory: db_in_history,
-                    sampleHistory: db_sample_history,
-                    adjustHistory: db_adjust_history,
-                    lastDate: getToday(),
-                    lastMonth: getCurrentMonth()
-                })
-            });
-            const result = await resp.json();
-            if (result.error) throw new Error(result.error);
-            // 저장 직후 서버에서 최신 데이터 다시 읽어오기 (다른 기기 자동 반영)
-            await reloadFromCloud();
-        } catch (e) {
-            addLog("구글 시트 저장 실패: " + e.message, "danger");
+            const result = await readSheet(null);
+            applyData(result.data);
+            version = result.version;
+            confirmed = JSON.stringify(inventoryData());
+            const { start, end } = getViewRange();
+            selectedStartDate = start;
+            selectedEndDate = end;
+            document.getElementById('startDatePicker').value = start;
+            document.getElementById('endDatePicker').value = end;
+            document.getElementById('currentDateDisp').innerText = start + ' ~ ' + end;
+            backup_state = null;
+            document.getElementById('undoBtn').disabled = true;
+            document.getElementById('loginOverlay').hidden = true;
+            document.getElementById('logout').hidden = inSheet;
+            document.getElementById('startError').hidden = true;
+            document.getElementById('mainContainer').style.display = 'block';
+            hideRefreshBanner();
+            render();
+            if (!hasCheckedLowStock) checkLowStock(false);
+            hasCheckedLowStock = true;
+            if (!pollingTimer) startPolling();
+        } catch (error) {
+            if (!inSheet && !confirmed) {
+                document.getElementById('loginError').textContent = error.message;
+                return;
+            }
+            if (confirmed) {
+                alert('새로고침에 실패했습니다. ' + error.message);
+                return;
+            }
+            document.getElementById('startError').hidden = false;
+            document.getElementById('startMessage').textContent = error.message;
+            document.getElementById('mainContainer').style.display = 'none';
+        } finally {
+            toggleLoading(false);
+            isSaving = false;
         }
-        toggleLoading(false);
-        isSaving = false;
     }
 
-    // 서버에서 최신 데이터만 조용히 다시 읽어서 render (로딩 오버레이 없음)
-    async function reloadFromCloud() {
+    async function saveToCloud() {
+        if (isSaving || !confirmed) return false;
+        isSaving = true;
+        toggleLoading(true);
         try {
-            const fetchUrl = G_SCRIPT_URL + "?ts=" + new Date().getTime() + "&pin=" + authPin;
-            const resp = await fetch(fetchUrl);
-            const data = await resp.json();
-            if (data.error) { render(); return; }
-
-            db_master = data.master || [];
-            db_map = (data.map || []).map(m => {
-                let t = m.targets || [];
-                if (typeof t === 'string') { try { t = JSON.parse(t); } catch(e) { t = t.split(','); } }
-                if (!Array.isArray(t)) t = [t];
-                t = t.map(x => String(x).replace(/[\[\]"]/g, '').trim()).filter(x => x && x !== 'undefined' && x !== 'null');
-                return { exName: String(m.exName || '').trim(), targets: t };
-            }).filter(m => m.exName);
-            db_history = (data.history || []).map(h => {
-                let d = h.date || getToday();
-                if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                return { ...h, date: d, name: h.name || '알수없음' };
-            });
-            db_in_history = (data.inHistory || []).map(h => {
-                let d = h.date || getToday();
-                if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                return { ...h, date: d };
-            });
-            db_sample_history = (data.sampleHistory || []).map(h => {
-                let d = h.date || getToday();
-                if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                return { ...h, date: d, name: h.name || '알수없음' };
-            });
-            db_adjust_history = (data.adjustHistory || []).map(h => {
-                let d = h.date || getToday();
-                if (String(d).includes('T')) d = normalizeDateFromISO(d);
-                return { ...h, date: d, name: h.name || '알수없음', before: parseInt(h.before || 0), after: parseInt(h.after || 0), memo: h.memo || '' };
-            });
-            lastKnownTs = data.lastSaveTs || lastKnownTs;
+            const data = inventoryData();
+            version = await inventoryRequest('writeInventory', version, data);
+            confirmed = JSON.stringify(data);
+        } catch (error) {
+            applyData(JSON.parse(confirmed));
+            backup_state = null;
+            document.getElementById('undoBtn').disabled = true;
+            alert('저장 상태를 확인할 수 없습니다. 새로고침 후 내역을 확인하세요.\n' + error.message);
+            return false;
+        } finally {
+            isSaving = false;
+            toggleLoading(false);
             render();
-        } catch (e) {
-            render(); // 실패해도 현재 데이터로 렌더
         }
+        return true;
+    }
+
+    async function undoLastAction() {
+        if (!backup_state || isSaving || !confirm('마지막 작업을 되돌릴까요?')) return;
+        applyData(backup_state);
+        backup_state = null;
+        document.getElementById('undoBtn').disabled = true;
+        if (await saveToCloud()) addLog('마지막 작업을 되돌렸습니다.', 'success');
     }
 
     function checkLowStock(isManual = false) {
@@ -1363,7 +1375,7 @@
         const sevenDaysAgoStr = shiftDate(viewDate, -7);
 
         let weeklySales = {};
-        db_history.forEach(h => {
+        salesHistory().forEach(h => {
             if (h.date >= sevenDaysAgoStr && h.date <= viewDate) {
                 weeklySales[h.name] = (weeklySales[h.name] || 0) + parseInt(h.qty || 0);
             }
@@ -1374,25 +1386,14 @@
         db_master.forEach(item => {
             if ((item.name || '').includes('반품')) return;
 
-            const cumulativeInToViewDate = db_in_history
-                .filter(h => h.name === item.name && h.date <= viewDate)
-                .reduce((sum, h) => sum + parseInt(h.qty || 0), 0);
-
-            const cumulativeSoldToViewDate = db_history
-                .filter(h => h.name === item.name && h.date <= viewDate)
-                .reduce((sum, h) => sum + parseInt(h.qty || 0), 0);
-
-            const cumulativeSampleNetToViewDate = db_sample_history
-                .filter(h => h.name === item.name && h.date <= viewDate)
-                .reduce((sum, h) => sum + parseInt(h.qty || 0), 0);
 
             const currentStock = getCurrentStockByDate(item.name, viewDate);
             const recentSales = weeklySales[item.name] || 0;
 
             if (currentStock <= 0) {
-                alerts.push(`<div style="padding:8px; border-bottom:1px solid #eee;"><b>${item.name}</b><br><span style="color:var(--danger); font-weight:bold;">${currentStock}개</span> <span style="color:var(--danger); font-size:12px;">(재고소진/품절)</span></div>`);
+                alerts.push(`<div style="padding:8px; border-bottom:1px solid #eee;"><b>${escapeHtml(item.name)}</b><br><span style="color:var(--danger); font-weight:bold;">${currentStock}개</span> <span style="color:var(--danger); font-size:12px;">(재고소진/품절)</span></div>`);
             } else if (recentSales > 0 && currentStock <= recentSales * 2) {
-                alerts.push(`<div style="padding:8px; border-bottom:1px solid #eee;"><b>${item.name}</b><br><span style="color:var(--point); font-weight:bold;">${currentStock}개</span> <span style="color:#888; font-size:12px;">(최근7일 판매: ${recentSales}개 / 안전재고: ${recentSales * 2}개)</span></div>`);
+                alerts.push(`<div style="padding:8px; border-bottom:1px solid #eee;"><b>${escapeHtml(item.name)}</b><br><span style="color:var(--point); font-weight:bold;">${currentStock}개</span> <span style="color:#888; font-size:12px;">(최근7일 판매: ${recentSales}개 / 안전재고: ${recentSales * 2}개)</span></div>`);
             }
         });
 
@@ -1413,9 +1414,7 @@
         db_in_history.push({ date: getToday(), name, qty });
     }
 
-    function addSampleHistoryToday(name, qty, dest) {
-        db_sample_history.push({ date: getToday(), name, qty, dest });
-    }
+
 
     function addAdjustHistoryToday(name, beforeQty, afterQty, memo) {
         // 해당 품목의 기존 조정 기록 전부 삭제 후 새 항목만 저장
@@ -1434,8 +1433,8 @@
         if (!lastAdjust) {
             // 조정 기록 없으면 전체 입고 - 전체 판매 - 전체 샘플
             const inQty     = db_in_history.filter(h => h.name === itemName && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
-            const soldQty   = db_history.filter(h => h.name === itemName && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
-            const sampleQty = db_sample_history.filter(h => h.name === itemName && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
+            const soldQty   = db_history.filter(h => Number(h.qty) > 0 && h.name === itemName && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
+            const sampleQty = db_sample_history.filter(h => h.origin !== 'refund' && h.name === itemName && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
             return inQty - soldQty - sampleQty;
         }
 
@@ -1445,15 +1444,15 @@
         if (viewDate >= baseDate) {
             // 조정일 이후(당일 포함) ~ viewDate 까지 정방향 계산
             const inQty     = db_in_history.filter(h => h.name === itemName && h.date >= baseDate && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
-            const soldQty   = db_history.filter(h => h.name === itemName && h.date >= baseDate && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
-            const sampleQty = db_sample_history.filter(h => h.name === itemName && h.date >= baseDate && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
+            const soldQty   = db_history.filter(h => Number(h.qty) > 0 && h.name === itemName && h.date >= baseDate && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
+            const sampleQty = db_sample_history.filter(h => h.origin !== 'refund' && h.name === itemName && h.date >= baseDate && h.date <= viewDate).reduce((s,h) => s + Number(h.qty||0), 0);
             return baseStock + inQty - soldQty - sampleQty;
         } else {
             // viewDate < baseDate: 조정일 기준으로 역산
             // 조정 after는 baseDate 기준 재고 → viewDate까지 되돌리려면 baseDate~viewDate 사이 판매/샘플은 더하고, 입고는 빼야 함
             const inQty     = db_in_history.filter(h => h.name === itemName && h.date > viewDate && h.date <= baseDate).reduce((s,h) => s + Number(h.qty||0), 0);
-            const soldQty   = db_history.filter(h => h.name === itemName && h.date > viewDate && h.date <= baseDate).reduce((s,h) => s + Number(h.qty||0), 0);
-            const sampleQty = db_sample_history.filter(h => h.name === itemName && h.date > viewDate && h.date <= baseDate).reduce((s,h) => s + Number(h.qty||0), 0);
+            const soldQty   = db_history.filter(h => Number(h.qty) > 0 && h.name === itemName && h.date > viewDate && h.date <= baseDate).reduce((s,h) => s + Number(h.qty||0), 0);
+            const sampleQty = db_sample_history.filter(h => h.origin !== 'refund' && h.name === itemName && h.date > viewDate && h.date <= baseDate).reduce((s,h) => s + Number(h.qty||0), 0);
             // viewDate 재고 = 조정값 - (그 사이 입고) + (그 사이 판매+샘플)
             return baseStock - inQty + soldQty + sampleQty;
         }
@@ -1469,9 +1468,9 @@
             const currentStock = getCurrentStockByDate(item.name, viewDate);
             return `
                 <div class="bulk-edit-row ${currentStock <= 0 ? 'low-stock' : ''}">
-                    <div class="bulk-edit-name">${item.name}</div>
+                    <div class="bulk-edit-name">${escapeHtml(item.name)}</div>
                     <div class="bulk-edit-stock">현재고: ${currentStock}</div>
-                    <input type="number" class="bulk-edit-input" data-item-name="${item.name}" data-current-stock="${currentStock}" placeholder="새 수량">
+                    <input type="number" class="bulk-edit-input" data-item-name="${escapeHtml(item.name)}" data-current-stock="${currentStock}" placeholder="새 수량">
                 </div>
             `;
         }).join('');
@@ -1481,48 +1480,63 @@
         return [...db_master].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
     }
 
-    function getItemOptionsHtml(selectedName = '') {
-        return getSortedItemsForDropdown()
-            .map(i => `<option value="${i.name}" ${i.name === selectedName ? 'selected' : ''}>${i.name}</option>`)
-            .join('');
+    // Older records sometimes use the source column for a non-sale movement.
+    // Keep the physical stock calculation on the original rows, once per event.
+    function legacyReason(value) {
+        const reason = String(value || '').replace(/\s+/g, '');
+        if (reason === '배터리교환') return '배터리 교환';
+        return ['불량','접촉불량','파손','파손/불량','기타불량','제품불량','초기불량','충전불량','작동불량'].includes(reason) ? reason : '';
     }
 
-    function getSourceOptionsHtml(selectedSource = '') {
-        const sources = ["세미트론", "쿠팡", "네이버", "컴퓨존", "SSG", "라운즈", "금양", "GS", "11번가", "M몰", "올웨이즈", "이마트", "기타"];
-        return sources.map(src => `<option value="${src}" ${src === selectedSource ? 'selected' : ''}>${src}</option>`).join('');
-    }
-
-    // 기타 선택 시 직접 입력을 토글하는 함수
-    function toggleCustomSource(selectElem) {
-        const customInput = selectElem.nextElementSibling;
-        if (selectElem.value === '기타') {
-            customInput.style.display = 'block';
-            selectElem.style.flex = '1';
-        } else {
-            customInput.style.display = 'none';
-            selectElem.style.flex = '1.5';
-            customInput.value = ''; // 다른 옵션 선택시 입력값 초기화
+    function salesHistory() {
+        const sales = [];
+        for (const row of db_history) {
+            const reason = legacyReason(row.source);
+            if (!reason) sales.push(row);
+            else if (row.qty < 0) {
+                const refund = {...row, source:'기타'};
+                if (reason !== '배터리 교환') Object.assign(refund, {origin:'defect', dest:reason});
+                sales.push(refund);
+            }
         }
+        return sales;
     }
 
-    function addSaleRow(defaults = {}) {
-        const wrap = document.getElementById('multiSaleRows');
-        if (!wrap) return;
+    function stockMovements() {
+        const movements = db_sample_history.slice();
+        for (const row of db_history) {
+            const reason = legacyReason(row.source);
+            if (!reason || row.qty <= 0) continue;
+            const origin = reason === '배터리 교환' ? 'stock' : 'defect';
+            movements.push({...row, origin, dest:reason});
+        }
+        return movements;
+    }
 
+    function salesSources() {
+        const sources = new Set(["세미트론", "쿠팡", "네이버", "컴퓨존", "SSG", "라운즈", "금양", "GS", "11번가", "M몰", "올웨이즈", "이마트", "기타"]);
+        for (const row of [...db_history, ...db_aliases]) {
+            if (row.source && !legacyReason(row.source)) sources.add(String(row.source).trim());
+        }
+        return [...sources];
+    }
+
+    function fillItemSelector(select, items) {
+        const current = select.value;
+        select.replaceChildren(new Option('품목 선택', ''), ...items.map(item => new Option(item.name, item.name)));
+        if (items.some(item => item.name === current)) select.value = current;
+    }
+
+    function addSaleRow() {
         const row = document.createElement('div');
         row.className = 'multi-sale-row';
         row.innerHTML = `
-            <select class="multi-sale-item" style="flex:2;">
-                ${getItemOptionsHtml(defaults.name || '')}
-            </select>
-            <input type="number" class="multi-sale-qty" value="${defaults.qty || 1}" min="1" style="flex:1;" placeholder="수량">
-            <select class="multi-sale-source" style="flex:${defaults.source === '기타' ? '1' : '1.5'};" onchange="toggleCustomSource(this)">
-                ${getSourceOptionsHtml(defaults.source || '세미트론')}
-            </select>
-            <input type="text" class="multi-sale-custom-source" placeholder="직접 입력" style="flex:1; display:${defaults.source === '기타' ? 'block' : 'none'};">
-            <button class="btn" style="background:var(--danger); color:white; flex:0.7;" onclick="removeSaleRow(this)">삭제</button>
+            <select class="multi-sale-item" style="flex:3;" aria-label="판매 품목" required></select>
+            <input type="number" class="multi-sale-qty" value="1" min="1" step="1" style="flex:1;" aria-label="판매 수량" required>
+            <button type="button" class="btn" style="background:#f3f4f6;color:#b3342c;" onclick="removeSaleRow(this)">삭제</button>
         `;
-        wrap.appendChild(row);
+        fillItemSelector(row.querySelector('select'), getSortedItemsForDropdown());
+        document.getElementById('multiSaleRows').appendChild(row);
     }
 
     function removeSaleRow(btn) {
@@ -1539,7 +1553,93 @@
         addSaleRow();
     }
 
+    function normalizeProduct(value) {
+        return String(value || '').normalize('NFKC').toLowerCase().replace(/[\s\[\]"“”]+/g, '');
+    }
+
+    function sourceKey(value) {
+        return String(value || '').normalize('NFKC').trim().toLowerCase();
+    }
+
+    function aliasesFor(source) {
+        const key = sourceKey(source);
+        return db_aliases.filter(row => sourceKey(row.source) === key);
+    }
+
+    function renderAliases() {
+        const source = document.getElementById('aliasSource').value.trim();
+        const item = document.getElementById('aliasItem').value;
+        const list = document.getElementById('aliasList');
+        const rows = aliasesFor(source).filter(row => !item || row.name === item);
+        document.getElementById('aliasStatus').textContent = source ? '연결된 상품명 ' + rows.length + '개' : '';
+        list.replaceChildren();
+        for (const row of rows) {
+            const li = document.createElement('li');
+            const title = document.createElement('span');
+            title.textContent = item ? row.memo : row.memo + ' → ' + row.name;
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = '연결 해제';
+            remove.addEventListener('click', async () => {
+                if (isSaving || !confirm(row.source + ' · ' + row.memo + ' 연결을 해제할까요?')) return;
+                saveStateForUndo();
+                db_aliases = db_aliases.filter(entry => entry !== row);
+                if (await saveToCloud()) addLog(row.memo + ' 연결 해제', 'success');
+            });
+            li.append(title, remove);
+            list.append(li);
+        }
+    }
+
+    async function saveAliases(event) {
+        event.preventDefault();
+        if (isSaving) return;
+        const source = document.getElementById('aliasSource').value.trim();
+        const name = document.getElementById('aliasItem').value;
+        const input = document.getElementById('aliasNames');
+        if (!source || !db_master.some(item => item.name === name)) return alert('판매처와 재고 품목을 선택하세요.');
+        if (legacyReason(source)) return alert('판매처에 불량 사유나 교환을 입력할 수 없습니다.');
+        const assigned = new Map(aliasesFor(source).map(row => [normalizeProduct(row.memo), row.name]));
+        const additions = [];
+        for (const line of input.value.split(/\r?\n/)) {
+            const memo = line.trim();
+            const key = normalizeProduct(memo);
+            if (!key || assigned.get(key) === name) continue;
+            if (assigned.has(key)) {
+                return alert(memo + '은(는) 이미 ' + assigned.get(key) + '에 연결되어 있습니다. 기존 연결을 해제한 뒤 다시 저장하세요.');
+            }
+            additions.push({source, name, memo});
+            assigned.set(key, name);
+        }
+        if (!additions.length) return alert('새로 연결할 상품명을 입력하세요.');
+        saveStateForUndo();
+        db_aliases = db_aliases.concat(additions);
+        if (await saveToCloud()) {
+            input.value = '';
+            addLog(source + ' · 상품명 ' + additions.length + '개를 ' + name + '에 연결했습니다.', 'success');
+        }
+    }
+
+    document.getElementById('aliasForm').addEventListener('submit', saveAliases);
+    document.getElementById('aliasSource').addEventListener('input', renderAliases);
+    document.getElementById('aliasItem').addEventListener('change', renderAliases);
+
+    function findExcelProduct(catalog, title, option, aliases = new Map()) {
+        const full = normalizeProduct(title + ' ' + option);
+        const target = aliases.get(full) || aliases.get(normalizeProduct(title));
+        if (target) return catalog.find(row => row.item.name === target)?.item || null;
+        const exact = catalog.filter(row => row.key === full);
+        if (exact.length) return exact.length === 1 ? exact[0].item : null;
+        const candidates = catalog.filter(row => full.includes(row.key));
+        const specific = candidates.filter(row => !candidates.some(other =>
+            other.key !== row.key && other.key.includes(row.key)));
+        return specific.length === 1 ? specific[0].item : null;
+    }
+
     function loadExcel() {
+        if (isSaving) return;
+        const inputVersion = version;
+        document.getElementById('excelIssues').textContent = '';
         const fileInput = document.getElementById('exFile');
         const file = fileInput.files[0];
         if (!file) {
@@ -1557,6 +1657,15 @@
         else if (fileName.toUpperCase().includes('SSG') || fileName.includes('쓱')) source = "SSG";
         else if (fileName.includes('allOrderList')) source = "11번가";
         else if (fileName.includes('스카이커머스') && fileName.includes('주문 내역')) source = "올웨이즈";
+
+        const selectedSource = document.getElementById('saleSource').value.trim();
+        if (legacyReason(selectedSource)) return alert('판매처를 확인하세요. 불량과 교환은 해당 탭에서 등록하세요.');
+        if (selectedSource) {
+            if (source !== '기타' && sourceKey(source) !== sourceKey(selectedSource)
+                && !confirm('파일명에서 ' + source + '을(를) 감지했습니다. 선택한 ' + selectedSource + ' 판매처로 반영할까요?')) return;
+            source = selectedSource;
+        }
+        const aliases = new Map(aliasesFor(source).map(row => [normalizeProduct(row.memo), row.name]));
 
         if (needsRefresh) {
             if (!confirm("⚠️ 다른 기기에서 데이터가 변경되었습니다.\n현재 데이터는 이미 자동 반영되었습니다. 계속 진행하시겠습니까?")) return;
@@ -1653,12 +1762,8 @@
                     return;
                 }
 
-                let snapshot_master = JSON.parse(JSON.stringify(db_master));
-                let snapshot_history = JSON.parse(JSON.stringify(db_history));
-                let snapshot_in_history = JSON.parse(JSON.stringify(db_in_history));
-                let snapshot_sample_history = JSON.parse(JSON.stringify(db_sample_history));
-                let snapshot_adjust_history = JSON.parse(JSON.stringify(db_adjust_history));
-                let snapshot_map = JSON.parse(JSON.stringify(db_map));
+                const pending = new Map();
+                const catalog = db_master.map(item => ({item, key:normalizeProduct(item.name)})).filter(row => row.key);
 
                 for (let i = headerRowIdx + 1; i < rawData.length; i++) {
                     const row = rawData[i];
@@ -1672,84 +1777,36 @@
                     const opt = optColIdx !== -1 && row[optColIdx] ? String(row[optColIdx]).trim() : "";
                     const fullTitle = opt ? `${title} ${opt}` : title;
 
-                    // 플랫폼별 수량 보정
-                    let qty = 1;
-                    if (qtyColIdx !== -1 && row[qtyColIdx] !== "") {
-                        qty = parseInt(String(row[qtyColIdx]).replace(/[^0-9]/g, "").trim()) || 1;
+                    let column = qtyColIdx;
+                    if (column === -1 && source === '네이버' && row[26] !== undefined) column = 26;
+                    if (column === -1 && source === '쿠팡' && row[22] !== undefined) column = 22;
+                    const qty = column < 0 ? 1 : Number(String(row[column] ?? '').replace(/,/g, '').replace(/개$/, '').trim());
+                    const item = findExcelProduct(catalog, title, opt, aliases);
+                    if (!item || !Number.isSafeInteger(qty) || qty < 1) {
+                        const issue = item ? '수량 확인' : '품목 없음 또는 중복';
+                        failNames.add((i + 1) + '행 · ' + issue + ' · ' + fullTitle);
+                        continue;
                     }
-
-                    // 네이버 스마트스토어: AA열(27번째, index 26)에 실제 수량이 있음
-                    if (source === "네이버") {
-                        const aaIdx = 26; // AA열 index
-                        if (row.length > aaIdx && row[aaIdx] !== "") {
-                            const parsed = parseInt(String(row[aaIdx]).replace(/[^0-9]/g, "").trim());
-                            if (!isNaN(parsed) && parsed > 0) qty = parsed;
-                        }
-                    }
-
-                    // 쿠팡: W열(23번째, index 22)에 "구매수(수량)" 컬럼 고정
-                    if (source === "쿠팡") {
-                        const wIdx = 22; // W열 index
-                        if (row.length > wIdx && row[wIdx] !== "") {
-                            const parsed = parseInt(String(row[wIdx]).replace(/[^0-9]/g, "").trim());
-                            if (!isNaN(parsed) && parsed > 0) qty = parsed;
-                        }
-                    }
-
-                    addLog(`행${i+1} 수량=${qty}${qtyColIdx !== -1 ? ` (수량열:${qtyColIdx+1})` : ' (수량열 미감지)'}`, "info");
-
-                    let rule = db_map.find(m => cleanStr(m.exName) === cleanStr(fullTitle));
-                    if (!rule && opt) rule = db_map.find(m => cleanStr(m.exName) === cleanStr(opt));
-                    if (!rule) rule = db_map.find(m => cleanStr(m.exName) === cleanStr(title));
-
-                    if (rule) {
-                        let appliedToItem = false;
-                        if (rule.targets && rule.targets.length > 0) {
-                            rule.targets.forEach(tName => {
-                                const item = db_master.find(masterItem => cleanStr(masterItem.name) === cleanStr(tName));
-                                if (item) {
-                                    item.sold = (item.sold || 0) + qty;
-                                    addHistoryToday(item.name, qty, source);
-                                    applyCount += qty;
-                                    appliedToItem = true;
-                                }
-                            });
-                        }
-                        if (!appliedToItem) failNames.add(`${fullTitle} → ${rule.targets.join(', ')}`);
-                    } else {
-                        failNames.add(fullTitle);
-                    }
+                    pending.set(item, (pending.get(item) || 0) + qty);
+                    applyCount += qty;
                 }
-
-                if (applyCount > 0) {
-                    backup_state = {
-                        master: snapshot_master,
-                        history: snapshot_history,
-                        inHistory: snapshot_in_history,
-                        sampleHistory: snapshot_sample_history,
-                        adjustHistory: snapshot_adjust_history,
-                        map: snapshot_map
-                    };
-                    document.getElementById('undoBtn').disabled = false;
-
-                    await saveToCloud();
-                    addLog(`${applyCount}건 판매 반영 완료`, "success");
-                } else {
-                    db_master = snapshot_master;
-                    db_history = snapshot_history;
-                    db_in_history = snapshot_in_history;
-                    db_sample_history = snapshot_sample_history;
-                    db_adjust_history = snapshot_adjust_history;
-                    db_map = snapshot_map;
-                    addLog(`판매 반영 0건. 분석 행 수: ${parsedRows}`, "warning");
+                const issues = [...failNames];
+                document.getElementById('excelIssues').textContent = issues.join('\n');
+                if (!pending.size) {
+                    addLog('자동 인식한 품목이 없습니다. 엑셀 내용을 확인하세요.', 'warning');
+                    return;
                 }
-
-                if (failNames.size > 0) {
-                    const failArr = Array.from(failNames);
-                    const displayFails = failArr.slice(0, 3).join(" / ");
-                    addLog(`매칭 실패: ${displayFails}${failArr.length > 3 ? ' ...' : ''}`, "danger");
+                const summary = [...pending].map(([item, qty]) => item.name + ' ' + qty + '개');
+                const preview = [source + ' · ' + parsedRows + '행 중 ' + issues.length + '행 제외',
+                    ...summary.slice(0, 12), ...(summary.length > 12 ? ['외 ' + (summary.length - 12) + '개 품목'] : []),
+                    '총 ' + applyCount + '개를 판매로 저장할까요?'];
+                if (!confirm(preview.join('\n'))) return;
+                if (inputVersion !== version || isSaving || selectedSource !== document.getElementById('saleSource').value.trim()) {
+                    alert('데이터가 갱신되었습니다. 파일을 다시 반영하세요.');
+                    return;
                 }
-
+                if (!await commitSales(pending, source)) return;
+                if (issues.length) addLog(issues.length + '행 제외', 'warning');
                 fileInput.value = "";
             } catch (err) {
                 addLog("엑셀 처리 실패: " + err.message, "danger");
@@ -1765,11 +1822,138 @@
         renderSalesHistory(start, end);
     }
 
+    const sourcePalette = new Map(Object.entries({
+        '세미트론':'#de711d', '쿠팡':'#1874db', '네이버':'#128249', '컴퓨존':'#5349b4',
+        'ssg':'#c92f74', '라운즈':'#008883', '금양':'#976124', 'gs':'#9337bb',
+        '브리즘':'#80952c', '와디즈':'#7147ce', '오프라인':'#475f73', '아프리카 안경':'#966335',
+        '토스':'#089fd0', '아이닥':'#be4258', '지니스':'#9b4266',
+        '11번가':'#d63338', 'm몰':'#167e9f', '올웨이즈':'#be4e9d', '이마트':'#d3a100', '기타':'#677382'
+    }));
+
+    function channelColor(source) {
+        const key = sourceKey(source) || '기타';
+        if (sourcePalette.has(key)) return sourcePalette.get(key);
+        let hash = 0;
+        for (const char of key) hash = (Math.imul(hash, 31) + char.codePointAt(0)) >>> 0;
+        return 'hsl(' + hash % 360 + ' 62% ' + (37 + (hash >>> 9) % 12) + '%)';
+    }
+
+    function colorSourceField(field) {
+        field.style.setProperty('--channel', field.value.trim() ? channelColor(field.value) : '#cbd5e1');
+    }
+
+    function sourceBadge(source, detail, refund = false) {
+        const style = 'style="--channel:' + channelColor(source) + '"';
+        const classes = refund ? 'channel-badge refund-tag' : 'channel-badge';
+        return '<span class="' + classes + '" ' + style + '>' + escapeHtml(source + detail) + '</span>';
+    }
+
+    function chartPoints(history, prices, selected, metric) {
+        const items = new Map();
+        for (const row of history) {
+            const source = String(row.source || '').trim() || '기타';
+            if (selected && selected !== source) continue;
+            const label = row.name || '미지정 품목';
+            const qty = Number(row.qty);
+            let value = qty;
+            if (metric === 'sales') value = Math.max(qty, 0);
+            if (metric === 'refunds') value = Math.max(-qty, 0);
+            if (metric === 'revenue') value = qty * (prices.get(label) || 0);
+            if (!items.has(label)) items.set(label, new Map());
+            const parts = items.get(label);
+            parts.set(source, (parts.get(source) || 0) + value);
+        }
+        return [...items].map(([label, parts]) => {
+            let positive = 0, negative = 0;
+            for (const value of parts.values()) {
+                if (value < 0) negative += value;
+                else positive += value;
+            }
+            return {label, parts, positive, negative, total: positive + negative};
+        }).sort((a, b) => b.total - a.total || a.label.localeCompare(b.label, 'ko'));
+    }
+
+    function renderSourceDashboard(start, end) {
+        document.getElementById('dashboardPeriod').textContent = start + ' ~ ' + end;
+        const prices = new Map(db_master.map(item => [item.name, Number(item.price) || 0]));
+        const history = salesHistory().filter(row => row.date >= start && row.date <= end && Number(row.qty));
+        const sources = [...new Set(history.map(row => String(row.source || '').trim() || '기타'))]
+            .sort((a,b) => a.localeCompare(b,'ko'));
+        const select = document.getElementById('chartSource');
+        const selected = select.value;
+        select.replaceChildren(new Option('전체 판매처',''), ...sources.map(source => new Option(source,source)));
+        if (sources.includes(selected)) select.value = selected;
+        colorSourceField(select);
+        const legend = document.getElementById('sourceLegend');
+        legend.replaceChildren();
+        for (const source of sources) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'channel-badge';
+            button.style.setProperty('--channel', channelColor(source));
+            button.setAttribute('aria-pressed', String(select.value === source));
+            button.textContent = source;
+            button.onclick = () => {
+                select.value = select.value === source ? '' : source;
+                renderSourceDashboard(start, end);
+            };
+            legend.append(button);
+        }
+
+        const metric = document.getElementById('sourceMetric').value;
+        const format = value => value.toLocaleString('ko-KR') + (metric === 'revenue' ? '원' : '개');
+        const points = chartPoints(history, prices, select.value, metric);
+        const chart = document.getElementById('sourceChart');
+        chart.replaceChildren();
+        if (!points.length) {
+            const empty = document.createElement('li');
+            empty.style.display = 'block';
+            empty.textContent = '선택한 기간에 판매·반품 내역이 없습니다.';
+            chart.append(empty);
+            return;
+        }
+        const low = Math.min(...points.map(point => point.negative));
+        const span = Math.max(...points.map(point => point.positive)) - low || 1;
+        chart.style.setProperty('--zero', (-low / span * 100) + '%');
+        for (const point of points) {
+            const item = document.createElement('li');
+            const name = document.createElement('span');
+            name.textContent = point.label;
+            const track = document.createElement('span');
+            track.className = 'source-track';
+            let right = 0, left = 0;
+            const details = [];
+            for (const source of sources) {
+                const value = point.parts.get(source);
+                if (!value) continue;
+                const bar = document.createElement('i');
+                const position = value < 0 ? left + value : right;
+                if (value < 0) {
+                    left += value;
+                    bar.className = 'negative';
+                } else right += value;
+                bar.style.setProperty('--channel', channelColor(source));
+                bar.style.left = ((position - low) / span * 100) + '%';
+                bar.style.width = (Math.abs(value) / span * 100) + '%';
+                bar.title = source + ' ' + format(value);
+                details.push(bar.title);
+                track.append(bar);
+            }
+            track.setAttribute('role', 'img');
+            track.setAttribute('aria-label', details.join(', ') || format(0));
+            const amount = document.createElement('span');
+            amount.textContent = format(point.total);
+            item.append(name, track, amount);
+            chart.append(item);
+        }
+    }
+
     function render() {
         const table = document.getElementById('mainTable');
         const search = document.getElementById('inventorySearch')?.value.toLowerCase() || "";
-        
+
         let rangeTotalSales = 0;
+        const sales = salesHistory();
         const { start, end } = getViewRange();
 
         const sortedMasterData = [...db_master]
@@ -1784,31 +1968,38 @@
                 .reduce((sum, h) => sum + parseInt(h.qty || 0), 0);
 
             // 재고 메인 표는 판매처 필터에 상관없이 무조건 전체 누적 수량을 보여줍니다.
-            const saleQtyInRange = db_history
+            const saleQtyInRange = sales
                 .filter(h => h.name === item.name && h.date >= start && h.date <= end)
                 .reduce((sum, h) => sum + parseInt(h.qty || 0), 0);
 
             const currentStock = getCurrentStockByDate(item.name, end);
+            const refundQty = sales
+                .filter(row => row.name === item.name && row.date >= start && row.date <= end && row.qty < 0)
+                .reduce((sum, row) => sum - Number(row.qty), 0);
             const salesAmount = saleQtyInRange * (item.price || 0);
-            
+
             rangeTotalSales += salesAmount;
 
             tableHtml += `
                 <tr>
-                    <td style="text-align:left"><b>${item.name || ''}</b></td>
+                    <td style="text-align:left"><b>${escapeHtml(item.name || '')}</b></td>
                     <td>${(item.price || 0).toLocaleString()}</td>
                     <td style="color:var(--accent); font-weight:bold;">${inQtyInRange}</td>
                     <td style="color:var(--point); font-weight:bold;">${saleQtyInRange}</td>
+                    <td>${refundQty}</td>
+                    <td>${refundBalance(item.name, end)}</td>
                     <td style="font-weight:bold;">${currentStock}</td>
                     <td style="font-weight:bold;">${salesAmount.toLocaleString()}</td>
                 </tr>
             `;
         });
 
-        table.innerHTML = tableHtml || `<tr><td colspan="6" style="padding:20px; color:#888;">조회된 항목이 없습니다.</td></tr>`;
+        table.innerHTML = tableHtml || `<tr><td colspan="8" style="padding:20px; color:#888;">조회된 항목이 없습니다.</td></tr>`;
 
         document.getElementById('totalSales').innerText = rangeTotalSales.toLocaleString();
+        renderSourceDashboard(start, end);
 
+        renderDefects();
         renderSalesHistory(start, end);
         renderInHistory(start, end);
         renderSampleHistory(start, end);
@@ -1819,35 +2010,49 @@
     // 히스토리에 판매처 필터 적용
     function renderSalesHistory(start, end) {
         const historyList = document.getElementById('historyContainer');
-        const sourceFilter = document.getElementById('sourceFilter')?.value || ""; 
-        
+        const sourceFilter = document.getElementById('sourceFilter')?.value || "";
+
         // 지정된 판매처만 필터링되도록 조건 적용
-        const filteredHistory = db_history.filter(obj => 
-            obj.date >= start && obj.date <= end && (sourceFilter === "" || obj.source === sourceFilter)
+        const filteredHistory = salesHistory().filter(obj =>
+            obj.date >= start && obj.date <= end && (sourceFilter === "" || (String(obj.source || '').trim() || '기타') === sourceFilter)
         );
 
+        const escapeText = value => String(value).replace(/[&<>]/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;'
+        })[char]);
         const grouped = filteredHistory.reduce((acc, obj) => {
-            acc[obj.date] = acc[obj.date] || {};
+            acc[obj.date] = acc[obj.date] || Object.create(null);
             const safeName = obj.name === 'undefined' ? '알수없음' : obj.name;
-            acc[obj.date][safeName] = acc[obj.date][safeName] || {};
-            let s = obj.source || '기타';
-            acc[obj.date][safeName][s] = (acc[obj.date][safeName][s] || 0) + obj.qty;
+            acc[obj.date][safeName] = acc[obj.date][safeName] || Object.create(null);
+            const s = String(obj.source || '').trim() || '기타';
+            const qty = Number(obj.qty) || 0;
+            const totals = acc[obj.date][safeName][s] ||= { sales: 0, returns: new Map() };
+            if (qty > 0) totals.sales += qty;
+            if (qty < 0) {
+                const reason = obj.origin === 'defect' ? obj.dest : '일반';
+                totals.returns.set(reason, (totals.returns.get(reason) || 0) - qty);
+            }
             return acc;
-        }, {});
+        }, Object.create(null));
 
         let hHtml = "";
         Object.keys(grouped).sort().reverse().forEach(date => {
-            hHtml += `<div class="history-day"><div class="history-date">${date}</div>`;
+            hHtml += `<div class="history-day"><div class="history-date">${escapeText(date)}</div>`;
             Object.keys(grouped[date]).sort().forEach(name => {
                 let total = 0, tags = "";
                 Object.keys(grouped[date][name]).forEach(src => {
-                    total += grouped[date][name][src];
-                    tags += `<span class="source-tag tag-${src}">${src} ${grouped[date][name][src]}</span>`;
+                    const { sales, returns } = grouped[date][name][src];
+                    total += sales;
+                    if (sales) tags += sourceBadge(src, ' 판매 ' + sales);
+                    for (const [reason, qty] of returns) {
+                        total -= qty;
+                        tags += sourceBadge(src, ' 반품 ' + qty + ' · ' + reason, true);
+                    }
                 });
                 hHtml += `<div class="history-sales-row">
                     <div class="history-sales-header">
-                        <span style="flex:1; word-break:keep-all; padding-right:10px;">${name}</span>
-                        <b style="color:var(--secondary); white-space:nowrap;">총 ${total}</b>
+                        <span style="flex:1; word-break:keep-all; padding-right:10px;">${escapeText(name)}</span>
+                        <b style="color:var(--secondary); white-space:nowrap;">순판매 ${total}</b>
                     </div>
                     <div class="history-sales-tags">${tags}</div>
                 </div>`;
@@ -1855,7 +2060,7 @@
             hHtml += `</div>`;
         });
 
-        historyList.innerHTML = hHtml || `<div style='padding:10px; text-align:center; color:#999;'>${start} ~ ${end} 판매 내역 없음</div>`;
+        historyList.innerHTML = hHtml || `<div style='padding:10px; text-align:center; color:#999;'>${start} ~ ${end} 판매·반품 내역 없음</div>`;
     }
 
     function renderInHistory(start, end) {
@@ -1872,7 +2077,7 @@
         Object.keys(groupedIn).sort().reverse().forEach(date => {
             inHtml += `<div class="history-day history-day-in"><div class="history-date">${date}</div>`;
             Object.keys(groupedIn[date]).forEach(name => {
-                inHtml += `<div class="history-row"><span style="flex:1">${name}</span><b style="color:var(--accent)">${groupedIn[date][name]}</b></div>`;
+                inHtml += `<div class="history-row"><span style="flex:1">${escapeHtml(name)}</span><b style="color:var(--accent)">${groupedIn[date][name]}</b></div>`;
             });
             inHtml += `</div>`;
         });
@@ -1882,22 +2087,25 @@
 
     function renderSampleHistory(start, end) {
         const sampleHistoryList = document.getElementById('sampleHistoryContainer');
-        const filteredSample = db_sample_history.filter(obj => obj.date >= start && obj.date <= end);
+        const filteredSample = stockMovements().filter(obj => obj.date >= start && obj.date <= end && !isStockDefect(obj));
 
+        const escapeText = value => String(value).replace(/[&<>]/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;'
+        })[char]);
         const groupedSample = filteredSample.reduce((acc, obj) => {
-            acc[obj.date] = acc[obj.date] || {};
+            acc[obj.date] = acc[obj.date] || Object.create(null);
             const safeName = obj.name || '알수없음';
-            acc[obj.date][safeName] = acc[obj.date][safeName] || {};
-            let dest = obj.dest || '기타';
+            acc[obj.date][safeName] = acc[obj.date][safeName] || Object.create(null);
+            const dest = (obj.dest || '기타') + (obj.origin === 'refund' ? ' · 반품 보관분' : '');
             let type = obj.qty > 0 ? 'out' : 'in';
-            let key = dest + '|||' + type;
-            acc[obj.date][safeName][key] = (acc[obj.date][safeName][key] || 0) + obj.qty;
+            let key = JSON.stringify([dest, type]);
+            acc[obj.date][safeName][key] = (acc[obj.date][safeName][key] || 0) + (Number(obj.qty) || 0);
             return acc;
         }, {});
 
         let sHtml = "";
         Object.keys(groupedSample).sort().reverse().forEach(date => {
-            sHtml += `<div class="history-day history-day-sample"><div class="history-date">${date}</div>`;
+            sHtml += `<div class="history-day history-day-sample"><div class="history-date">${escapeText(date)}</div>`;
             Object.keys(groupedSample[date]).forEach(name => {
                 let total = 0, tags = "";
                 Object.keys(groupedSample[date][name]).forEach(key => {
@@ -1905,13 +2113,13 @@
                     if (q === 0) return;
                     total += q;
 
-                    let dest = key.split('|||')[0];
+                    const [dest] = JSON.parse(key);
                     let tagStyle = q < 0
                         ? 'background:#e8f5e9; color:var(--primary); border-color:#c8e6c9;'
                         : 'background:#f5eef8; color:var(--sample); border-color:#d7bde2;';
                     let qText = q < 0 ? `반납 ${-q}` : `출고 ${q}`;
 
-                    tags += `<span class="source-tag" style="${tagStyle}">${dest} ${qText}</span>`;
+                    tags += `<span class="source-tag" style="${tagStyle}">${escapeText(dest)} ${qText}</span>`;
                 });
 
                 if (total !== 0 || tags !== "") {
@@ -1920,7 +2128,7 @@
 
                     sHtml += `<div class="history-sales-row">
                         <div class="history-sales-header">
-                            <span style="flex:1; word-break:keep-all; padding-right:10px;">${name}</span>
+                            <span style="flex:1; word-break:keep-all; padding-right:10px;">${escapeText(name)}</span>
                             <b style="${totalStyle} white-space:nowrap;">${totalText}</b>
                         </div>
                         <div class="history-sales-tags">${tags}</div>
@@ -1930,7 +2138,7 @@
             sHtml += `</div>`;
         });
 
-        sampleHistoryList.innerHTML = sHtml || `<div style='padding:10px; text-align:center;'>${start} ~ ${end} 샘플/교환/A/S 내역 없음</div>`;
+        sampleHistoryList.innerHTML = sHtml || `<div style='padding:10px; text-align:center;'>${start} ~ ${end} 샘플·교환 내역 없음</div>`;
     }
 
     function renderAdjustHistory(start, end) {
@@ -1950,10 +2158,10 @@
                 aHtml += `
                     <div class="history-row" style="align-items:flex-start; flex-direction:column;">
                         <div style="display:flex; width:100%; justify-content:space-between; gap:10px;">
-                            <span style="flex:1; font-weight:bold;">${row.name}</span>
+                            <span style="flex:1; font-weight:bold;">${escapeHtml(row.name)}</span>
                             <b style="color:var(--adjust); white-space:nowrap;">${row.before} → ${row.after}</b>
                         </div>
-                        <div style="font-size:12px; color:#666;">${row.memo ? row.memo : '-'}</div>
+                        <div style="font-size:12px; color:#666;">${escapeHtml(row.memo || '-')}</div>
                     </div>
                 `;
             });
@@ -1965,10 +2173,10 @@
 
     function renderSelectOptions() {
         const sortedItemsForDropdown = [...db_master].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-        const optionsHtml = sortedItemsForDropdown.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+        const optionsHtml = sortedItemsForDropdown.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
 
-        // 1. 샘플, AS, 입고 등 고정된 드롭다운 업데이트
-        const ids = ['sampleItemSelect', 'asItemSelect', 'sampleInItemSelect', 'actionItemSelect'];
+        // 1. 입고 등 고정된 드롭다운 업데이트
+        const ids = ['actionItemSelect'];
         ids.forEach(id => {
             const el = document.getElementById(id);
             if (el) {
@@ -1978,35 +2186,26 @@
             }
         });
 
-        // 2. 플랫폼 상품 매칭 설정 체크박스 업데이트
-        const itemChecks = document.getElementById('itemChecks');
-        if (itemChecks) {
-            itemChecks.innerHTML = sortedItemsForDropdown
-                .map(i => `<label class="chk-item"><input type="checkbox" class="chk" value="${i.name}"><span>${i.name}</span></label>`)
-                .join('');
-        }
+        const movementItem = document.getElementById('movementItem');
+        const selectedItem = movementItem.value;
+        movementItem.replaceChildren(...sortedItemsForDropdown.map(item => new Option(item.name, item.name)));
+        if (sortedItemsForDropdown.some(item => item.name === selectedItem)) movementItem.value = selectedItem;
+        updateMovementForm();
+        renderRefundOptions(sortedItemsForDropdown);
+        fillItemSelector(document.getElementById('defectItem'), sortedItemsForDropdown);
+        updateDefectForm();
 
-        // 3. '판매 반영' 영역의 개별 행 드롭다운도 모두 업데이트
-        document.querySelectorAll('.multi-sale-item').forEach(select => {
-            const currentVal = select.value; // 기존에 선택했던 값 기억
-            select.innerHTML = optionsHtml;
-            if (currentVal) select.value = currentVal; // 기존 선택값 복원
-        });
 
-        // 4. 히스토리 화면의 판매처 필터 옵션 동적 업데이트 (수기 입력 판매처 포함)
-        const filterElem = document.getElementById('sourceFilter');
-        if (filterElem) {
-            const currentFilterVal = filterElem.value;
-            const defaultSources = ["세미트론", "쿠팡", "네이버", "컴퓨존", "SSG", "라운즈", "금양", "GS", "11번가", "M몰", "올웨이즈", "이마트", "기타"];
-            const customSources = new Set(db_history.map(h => h.source).filter(s => s && !defaultSources.includes(s)));
-            
-            let filterHtml = `<option value="">모든 판매처</option>`;
-            defaultSources.forEach(src => filterHtml += `<option value="${src}">${src}</option>`);
-            customSources.forEach(src => filterHtml += `<option value="${src}">${src}</option>`);
-            
-            filterElem.innerHTML = filterHtml;
-            if (currentFilterVal) filterElem.value = currentFilterVal;
-        }
+        document.querySelectorAll('.multi-sale-item').forEach(select => fillItemSelector(select, sortedItemsForDropdown));
+        fillItemSelector(document.getElementById('aliasItem'), sortedItemsForDropdown);
+        renderAliases();
+        const sources = salesSources();
+        document.getElementById('sourceNames').replaceChildren(...sources.map(source => new Option(source, source)));
+        const filter = document.getElementById('sourceFilter');
+        const selected = filter.value;
+        filter.replaceChildren(new Option('모든 판매처', ''), ...sources.map(source => new Option(source, source)));
+        if (sources.includes(selected)) filter.value = selected;
+        for (const id of sourceFields) colorSourceField(document.getElementById(id));
 
         const multiSaleRows = document.getElementById('multiSaleRows');
         if (multiSaleRows && multiSaleRows.children.length === 0) {
@@ -2014,31 +2213,6 @@
         }
     }
 
-    function openMapModal() {
-        const list = document.getElementById('mapList');
-        list.innerHTML = db_map.map((m, i) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ddd; padding:8px 0;">
-                <div style="flex:1; word-break:keep-all;">
-                    <b>${m.exName}</b><br>
-                    <span style="color:var(--primary); font-weight:bold;">${m.targets.length > 0 ? m.targets.join(', ') : ''}</span>
-                </div>
-                <button class="btn" style="background:var(--danger); color:white; padding:6px 10px;" onclick="deleteMap(${i})">삭제</button>
-            </div>
-        `).join('') || `<div style="text-align:center; padding:20px;">등록된 매칭 규칙이 없습니다.</div>`;
-        document.getElementById('mapModal').style.display = 'block';
-    }
-
-    async function deleteMap(idx) {
-        saveStateForUndo();
-        db_map.splice(idx, 1);
-        await saveToCloud();
-        addLog("매칭 규칙 삭제 완료", "success");
-        openMapModal();
-    }
-
-    function closeMapModal() {
-        document.getElementById('mapModal').style.display = 'none';
-    }
 
     function openMgmtModal() {
         document.getElementById('mgmtModal').style.display = 'block';
@@ -2054,7 +2228,7 @@
 
         const select = document.getElementById('actionItemSelect');
         const sorted = [...db_master].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-        select.innerHTML = sorted.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+        select.innerHTML = sorted.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
 
         document.getElementById('singleActionArea').style.display = mode === 'edit' ? 'none' : 'block';
         document.getElementById('bulkEditArea').style.display = mode === 'edit' ? 'block' : 'none';
@@ -2129,18 +2303,18 @@
                     .reduce((sum, h) => sum + parseInt(h.qty || 0), 0);
 
                 const cumulativeSoldToViewDate = db_history
-                    .filter(h => h.name === change.name && h.date <= viewDate)
+                    .filter(h => h.qty > 0 && h.name === change.name && h.date <= viewDate)
                     .reduce((sum, h) => sum + parseInt(h.qty || 0), 0);
 
                 const cumulativeSampleNetToViewDate = db_sample_history
-                    .filter(h => h.name === change.name && h.date <= viewDate)
+                    .filter(h => h.origin !== 'refund' && h.name === change.name && h.date <= viewDate)
                     .reduce((sum, h) => sum + parseInt(h.qty || 0), 0);
 
                 db_master[idx].initial = change.afterQty - cumulativeInToViewDate + cumulativeSoldToViewDate + cumulativeSampleNetToViewDate;
                 addAdjustHistoryToday(change.name, change.beforeQty, change.afterQty, memo);
             });
 
-            await saveToCloud();
+            if (!await saveToCloud()) return;
             addLog(`${changes.length}개 품목 재고 수정 완료`, "success");
             closeActionModal();
             return;
@@ -2156,11 +2330,12 @@
         if (currentMode === 'in') {
             db_master[idx].inQty = (db_master[idx].inQty || 0) + qty;
             addInHistoryToday(itemName, qty);
-            await saveToCloud();
+            if (!await saveToCloud()) return;
             addLog(`${itemName} 입고 ${qty}개 반영`, "success");
         } else if (currentMode === 'del') {
+            db_aliases = db_aliases.filter(row => row.name !== itemName);
             db_master.splice(idx, 1);
-            await saveToCloud();
+            if (!await saveToCloud()) return;
             addLog(`${itemName} 품목 삭제 완료`, "success");
         }
 
@@ -2171,6 +2346,10 @@
         const name = document.getElementById('mName').value.trim();
         if (!name) return;
 
+        if (!normalizeProduct(name) || db_master.some(item => normalizeProduct(item.name) === normalizeProduct(name))) {
+            alert('같은 이름으로 인식되는 품목이 있습니다. 품목명을 확인하세요.');
+            return;
+        }
         // 입력한 기초재고 값을 변수에 저장
         const initialQty = parseInt(document.getElementById('mQty').value || 0, 10);
 
@@ -2189,7 +2368,7 @@
             addAdjustHistoryToday(name, 0, initialQty, "신규 품목 기초재고 등록");
         }
 
-        await saveToCloud();
+        if (!await saveToCloud()) return;
         addLog(`${name} 신규 품목 추가`, "info");
 
         document.getElementById('mName').value = "";
@@ -2197,136 +2376,259 @@
         document.getElementById('mQty').value = 0;
 
         // 추가 완료 후 드롭다운과 재고표를 포함한 화면 전체를 새로고침
-        render(); 
+        render();
     }
 
     async function applyMultiDirectSale() {
-        const rows = Array.from(document.querySelectorAll('.multi-sale-row'));
-
-        const entries = rows.map(row => {
-            const name = row.querySelector('.multi-sale-item')?.value || '';
-            const qty = parseInt(row.querySelector('.multi-sale-qty')?.value || 0, 10);
-            let source = row.querySelector('.multi-sale-source')?.value || '기타';
-
-            // 기타 선택 시 직접 입력한 값 가져오기
-            if (source === '기타') {
-                const customSource = row.querySelector('.multi-sale-custom-source')?.value.trim();
-                if (customSource) {
-                    source = customSource;
-                }
+        if (isSaving) return;
+        const source = document.getElementById('saleSource').value.trim();
+        if (!source || legacyReason(source)) return alert('판매처를 선택하세요. 불량과 교환은 해당 탭에서 등록하세요.');
+        const pending = new Map();
+        for (const row of document.querySelectorAll('.multi-sale-row')) {
+            const name = row.querySelector('.multi-sale-item').value;
+            const item = db_master.find(item => item.name === name);
+            const qty = row.querySelector('.multi-sale-qty').valueAsNumber;
+            if (!item || !Number.isSafeInteger(qty) || qty < 1) {
+                return alert('모든 행에 품목과 1 이상의 정수 수량을 입력하세요. 빈 행은 삭제할 수 있습니다.');
             }
-
-            return { name, qty, source };
-        }).filter(entry => entry.name && entry.qty > 0);
-
-        if (entries.length === 0) {
-            alert("판매 반영할 품목을 1개 이상 입력하세요.");
-            return;
+            pending.set(item, (pending.get(item) || 0) + qty);
         }
+        if (!pending.size) return;
+        if (await commitSales(pending, source)) initMultiSaleRows();
+    }
+
+    async function commitSales(pending, source) {
+        if (isSaving || !confirmed) return false;
+        saveStateForUndo();
+        let total = 0;
+        for (const [item, qty] of pending) {
+            item.sold = Number(item.sold || 0) + qty;
+            addHistoryToday(item.name, qty, source);
+            total += qty;
+        }
+        if (!await saveToCloud()) return false;
+        addLog(source + ' · ' + pending.size + '개 품목, 총 ' + total + '개 판매 반영', 'success');
+        return true;
+    }
+
+    function renderRefundOptions(items) {
+        const itemSelect = document.getElementById('refundItem');
+        const sourceSelect = document.getElementById('refundSource');
+        const itemName = itemSelect.value;
+        const sourceName = sourceSelect.value;
+        itemSelect.replaceChildren(new Option('품목 선택', ''), ...items.map(item => new Option(item.name, item.name)));
+        if (items.some(item => item.name === itemName)) itemSelect.value = itemName;
+
+        const sources = salesSources();
+        sourceSelect.replaceChildren(new Option('판매처 선택', ''), ...sources.map(source => new Option(source, source)));
+        if (sources.includes(sourceName)) sourceSelect.value = sourceName;
+    }
+
+    const sourceFields = ['saleSource', 'aliasSource', 'refundSource', 'sourceFilter'];
+    for (const id of sourceFields) {
+        const field = document.getElementById(id);
+        field.addEventListener('input', () => colorSourceField(field));
+    }
+
+    function isStockDefect(row) {
+        // Older damage entries were stored alongside sample shipments.
+        return row.origin === 'defect' || /^(파손\/불량|접촉불량|불량|파손)(?: \/ |$)/.test(row.dest || '');
+    }
+
+    function defectEntries(start, end, filter) {
+        const entries = [];
+        for (const row of salesHistory()) {
+            if (filter === 'stock' || row.date < start || row.date > end || row.qty >= 0 || row.origin !== 'defect') continue;
+            entries.push({ date:row.date, name:row.name, kind:'반품', source:row.source || '기타',
+                reason:row.dest, qty:-Number(row.qty), memo:row.memo || '' });
+        }
+        for (const row of stockMovements()) {
+            if (filter === 'return' || row.date < start || row.date > end || !isStockDefect(row)) continue;
+            const [reason, ...notes] = String(row.dest).split(' / ');
+            entries.push({ date:row.date, name:row.name, kind:'보유 재고', source:'',
+                reason, qty:Number(row.qty), memo:row.memo || notes.join(' / ') });
+        }
+        return entries.sort((a,b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name,'ko'));
+    }
+
+    function visibleDefects() {
+        const { start, end } = getViewRange();
+        return defectEntries(start, end, document.getElementById('defectFilter').value);
+    }
+
+    function renderDefects() {
+        const entries = visibleDefects();
+        const counts = new Map();
+        for (const row of entries) counts.set(row.reason, (counts.get(row.reason) || 0) + row.qty);
+        document.getElementById('defectSummary').innerHTML = [...counts].map(([reason, count]) =>
+            '<span>' + escapeHtml(reason) + ' <b>' + count.toLocaleString('ko-KR') + '개</b></span>').join('');
+        document.getElementById('defectList').innerHTML = entries.map(row => {
+            const source = row.source ? sourceBadge(row.source, '') : '';
+            const detail = row.memo ? ' · ' + escapeHtml(row.memo) : '';
+            return '<div class="defect-entry"><time>' + escapeHtml(row.date) + '</time>' +
+                '<span>' + row.kind + '</span>' + source + '<b>' + escapeHtml(row.name) + '</b>' +
+                '<span>' + escapeHtml(row.reason) + detail + '</span><strong>' + row.qty + '개</strong></div>';
+        }).join('') || '<p class="operation-help">조회 조건에 해당하는 불량 내역이 없습니다.</p>';
+    }
+
+    function exportDefects() {
+        const entries = visibleDefects();
+        if (!entries.length) return alert('내보낼 불량 내역이 없습니다.');
+        const data = entries.map(row => ({
+            날짜:row.date, 구분:row.kind, 판매처:row.source, 품목명:row.name, 유형:row.reason, 수량:row.qty, 메모:row.memo
+        }));
+        const book = XLSX.utils.book_new();
+        const sheet = XLSX.utils.json_to_sheet(data);
+        sheet['!cols'] = [14,14,16,35,16,10,38].map(wch => ({wch}));
+        XLSX.utils.book_append_sheet(book, sheet, '불량 내역');
+        const {start, end} = getViewRange();
+        XLSX.writeFile(book, 'SKY_불량내역_' + start + '_' + end + '.xlsx');
+    }
+
+    function updateDefectForm() {
+        const name = document.getElementById('defectItem').value;
+        const available = name ? getCurrentStockByDate(name, getToday()) : 0;
+        document.getElementById('defectQty').max = Math.max(0, available);
+        document.getElementById('defectSubmit').disabled = available < 1;
+        document.getElementById('defectHelp').textContent = name
+            ? '판매 가능 재고 ' + available + '개 중 입력한 수량을 불량으로 분리합니다.'
+            : '판매 가능 재고에서 불량이 발견된 품목을 선택하세요.';
+    }
+
+    async function saveStockDefect(event) {
+        event.preventDefault();
+        if (isSaving) return;
+        const name = document.getElementById('defectItem').value;
+        const dest = document.getElementById('defectReason').value;
+        const input = document.getElementById('defectQty');
+        const notes = document.getElementById('defectMemo');
+        const qty = input.valueAsNumber;
+        const date = getToday();
+        if (!db_master.some(item => item.name === name) || !dest || !Number.isSafeInteger(qty) || qty < 1) return;
+        if (qty > getCurrentStockByDate(name, date)) {
+            updateDefectForm();
+            return alert('판매 가능 재고 수량을 초과했습니다.');
+        }
+        saveStateForUndo();
+        db_sample_history.push({date, name, qty, dest, origin:'defect', memo:notes.value.trim()});
+        if (await saveToCloud()) {
+            input.value = '1';
+            notes.value = '';
+            addLog(name + ' · 보유 재고 ' + dest + ' ' + qty + '개 분리', 'success');
+        }
+    }
+
+    const reasonOptions = document.getElementById('refundReason').querySelectorAll('option');
+    document.getElementById('defectReason').replaceChildren(...Array.from(reasonOptions)
+        .filter(option => option.value).map(option => option.cloneNode(true)));
+    document.getElementById('defectItem').addEventListener('change', updateDefectForm);
+    document.getElementById('defectForm').addEventListener('submit', saveStockDefect);
+
+    async function saveSalesRefund(event) {
+        event.preventDefault();
+        if (isSaving) return;
+        const name = document.getElementById('refundItem').value;
+        const source = document.getElementById('refundSource').value;
+        const qtyInput = document.getElementById('refundQty');
+        const qty = qtyInput.valueAsNumber;
+        if (!db_master.some(item => item.name === name) || !source || !Number.isSafeInteger(qty) || qty < 1) return;
 
         saveStateForUndo();
+        const reason = document.getElementById('refundReason');
+        const memo = document.getElementById('refundMemo');
+        const defect = reason.value ? { origin:'defect', dest:reason.value } : {};
+        db_history.push({date:getToday(), name, qty:-qty, source, memo:memo.value.trim(), ...defect});
+        if (await saveToCloud()) {
+            qtyInput.value = '1';
+            addLog(name + ' · ' + (reason.value || '일반') + ' 반품 ' + qty + '개 (' + source + ')', 'success');
+            reason.value = '';
+            memo.value = '';
+        }
+    }
 
-        let appliedRowCount = 0;
-        let appliedQtyCount = 0;
-
-        entries.forEach(({ name, qty, source }) => {
-            const item = db_master.find(i => i.name === name);
-            if (!item) return;
-
-            item.sold = (item.sold || 0) + qty;
-            addHistoryToday(name, qty, source || '기타');
-
-            appliedRowCount += 1;
-            appliedQtyCount += qty;
+    let movementMode = 'sample';
+    const operationButtons = [...document.querySelectorAll('.operation-nav button')];
+    operationButtons.forEach(button => button.addEventListener('click', () => {
+        operationButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+        document.querySelectorAll('.operation-panel').forEach(panel => {
+            panel.hidden = panel.id !== button.getAttribute('aria-controls');
         });
+        if (button.dataset.action) {
+            movementMode = button.dataset.action;
+            document.getElementById('movementOrigin').value = 'stock';
+            document.getElementById('movementQty').value = '1';
+            document.getElementById('movementDest').value = '';
+            updateMovementForm();
+        }
+    }));
 
-        if (appliedRowCount === 0) {
-            alert("반영 가능한 품목이 없습니다.");
+    function refundBalance(name, end) {
+        const received = db_history.reduce((sum, row) =>
+            row.name === name && row.date <= end && row.qty < 0 && row.origin !== 'defect' &&
+            (!legacyReason(row.source) || legacyReason(row.source) === '배터리 교환') ? sum - Number(row.qty) : sum, 0);
+        const used = db_sample_history.reduce((sum, row) =>
+            row.name === name && row.date <= end && row.origin === 'refund' ? sum + Number(row.qty) : sum, 0);
+        return received - used;
+    }
+
+    function updateMovementForm() {
+        const sample = movementMode === 'sample';
+        const fromRefund = sample && document.getElementById('movementOrigin').value === 'refund';
+        const name = document.getElementById('movementItem').value;
+        const qty = document.getElementById('movementQty');
+        const available = fromRefund ? refundBalance(name, getToday()) : getCurrentStockByDate(name, getToday());
+        document.getElementById('movementOriginField').hidden = !sample;
+        document.getElementById('movementDestLabel').textContent = sample ? '제공처 (선택)' : '고객명 또는 사유 (선택)';
+        document.getElementById('movementHelp').textContent =
+            (fromRefund ? '반품 보관 잔량 ' : '판매 가능 재고 ') + available + '개';
+        qty.removeAttribute('max');
+        if (fromRefund) qty.max = Math.max(0, available);
+        const submit = document.getElementById('movementSubmit');
+        submit.textContent = sample ? '샘플 출고' : '교환 출고';
+        submit.disabled = !name || (fromRefund && available < 1);
+    }
+
+    async function saveStockMovement(event) {
+        event.preventDefault();
+        if (isSaving) return;
+        const name = document.getElementById('movementItem').value;
+        const qtyInput = document.getElementById('movementQty');
+        const note = document.getElementById('movementDest');
+        const qty = qtyInput.valueAsNumber;
+        if (!db_master.some(item => item.name === name) || !Number.isSafeInteger(qty) || qty < 1) return;
+        const sample = movementMode === 'sample';
+        const origin = sample ? document.getElementById('movementOrigin').value : 'stock';
+        if (origin === 'refund' && qty > refundBalance(name, getToday())) {
+            alert('반품 보관 잔량보다 많이 출고할 수 없습니다.');
             return;
         }
-
-        await saveToCloud();
-        addLog(`${appliedRowCount}개 항목 판매 반영 완료 / 총 ${appliedQtyCount}개`, "success");
-        initMultiSaleRows();
-    }
-
-    async function applyDirectSale() {
-        await applyMultiDirectSale();
-    }
-
-    async function applySample() {
-        const name = document.getElementById('sampleItemSelect').value;
-        const qty = parseInt(document.getElementById('sampleQty').value || 0, 10);
-        const dest = document.getElementById('sampleDest').value.trim() || '기타';
-
-        const item = db_master.find(i => i.name === name);
-        if (item && qty > 0) {
-            saveStateForUndo();
-            addSampleHistoryToday(name, qty, dest);
-            await saveToCloud();
-            addLog(`${name} 샘플 출고 ${qty}개 (${dest})`, "info");
-        }
-    }
-
-    async function applyAS() {
-        const name = document.getElementById('asItemSelect').value;
-        const qty = parseInt(document.getElementById('asQty').value || 0, 10);
-        const type = document.getElementById('asTypeSelect').value;
-        const reason = document.getElementById('asDest').value.trim();
-        const dest = reason ? `${type} / ${reason}` : type;
-
-        const item = db_master.find(i => i.name === name);
-        if (item && qty > 0) {
-            saveStateForUndo();
-            addSampleHistoryToday(name, qty, dest);
-            await saveToCloud();
-            addLog(`${type} 출고 ${name} ${qty}개 (${reason || '사유 없음'})`, "info");
-        }
-    }
-
-    async function applySampleIn() {
-        const name = document.getElementById('sampleInItemSelect').value;
-        const qty = parseInt(document.getElementById('sampleInQty').value || 0, 10);
-        const dest = document.getElementById('sampleInDest').value.trim() || '반납';
-
-        const item = db_master.find(i => i.name === name);
-        if (item && qty > 0) {
-            saveStateForUndo();
-            addSampleHistoryToday(name, -qty, dest);
-            await saveToCloud();
-            addLog(`${name} 반납 ${qty}개 (${dest})`, "success");
-        }
-    }
-
-    async function addMap() {
-        const exName = document.getElementById('exName').value.trim();
-        const targets = Array.from(document.querySelectorAll('.chk:checked')).map(c => c.value.trim());
-
-        if (!exName || targets.length === 0) {
-            alert("엑셀 상품명과 매칭 대상 품목을 선택하세요!");
-            return;
-        }
-
+        const label = sample ? '샘플' : '교환';
+        const dest = note.value.trim() ? label + ' / ' + note.value.trim() : label;
         saveStateForUndo();
-        db_map.push({ exName, targets });
-        await saveToCloud();
-        addLog(`매칭 저장: ${exName}`, "info");
-
-        document.getElementById('exName').value = "";
-        document.querySelectorAll('.chk:checked').forEach(c => c.checked = false);
+        db_sample_history.push({date:getToday(), name, qty, dest, origin});
+        if (await saveToCloud()) {
+            addLog(name + ' ' + label + ' 출고 ' + qty + '개' + (origin === 'refund' ? ' (반품 보관분)' : ''), 'success');
+            qtyInput.value = '1';
+            note.value = '';
+        }
     }
+
+    document.getElementById('movementItem').addEventListener('change', updateMovementForm);
+    document.getElementById('movementOrigin').addEventListener('change', updateMovementForm);
+    document.getElementById('movementForm').addEventListener('submit', saveStockMovement);
+    document.getElementById('refundForm').addEventListener('submit', saveSalesRefund);
 
     function exportMonthlySalesExcel() {
         const { end } = getViewRange();
         const currentMonth = getMonthFromDate(end);
-        const monthlyData = db_history.filter(h => h.date.startsWith(currentMonth));
+        const monthlyData = salesHistory().filter(h => h.date.startsWith(currentMonth));
 
         if (monthlyData.length === 0) {
             alert("선택 종료일 기준 월 판매내역이 없습니다.");
             return;
         }
 
-        const summary = {};
+        const summary = Object.create(null);
         const sources = new Set();
 
         monthlyData.forEach(row => {
@@ -2334,7 +2636,7 @@
             const qty = parseInt(row.qty || 0);
             const source = row.source || '기타';
 
-            if (!summary[name]) summary[name] = {};
+            if (!summary[name]) summary[name] = Object.create(null);
             summary[name].total = (summary[name].total || 0) + qty;
             if (!summary[name][source]) summary[name][source] = 0;
             summary[name][source] += qty;
@@ -2344,7 +2646,7 @@
         const sourceArray = Array.from(sources).sort();
 
         const excelData = Object.keys(summary).sort().map(name => {
-            const rowData = { 품목명: name, 총합계: summary[name].total };
+            const rowData = { 품목명: name, 순판매합계: summary[name].total };
             sourceArray.forEach(src => rowData[src] = summary[name][src] || 0);
             return rowData;
         });
@@ -2355,60 +2657,39 @@
         sourceArray.forEach(() => wscols.push({ wch: 10 }));
         ws['!cols'] = wscols;
         XLSX.utils.book_append_sheet(wb, ws, "판매내역");
+        const refunds = monthlyData.filter(row => Number(row.qty) < 0).map(row => ({
+            반품일: row.date,
+            품목명: row.name,
+            판매처: row.source || '기타',
+            반품수량: -Number(row.qty),
+            반품사유: row.origin === 'defect' ? row.dest : '일반 반품',
+            메모: row.memo || ''
+        }));
+        if (refunds.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(refunds), "반품 내역");
         XLSX.writeFile(wb, `SKY_판매내역_${currentMonth}.xlsx`);
     }
 
     function exportSampleExcel() {
-        if (db_sample_history.length === 0) {
-            alert("샘플/A/S 내역이 없습니다.");
-            return;
-        }
-
-        const summary = {};
-        db_sample_history.forEach(row => {
-            const name = row.name;
-            const dest = row.dest || '기타';
-            const qty = parseInt(row.qty || 0);
-
-            if (!summary[name]) summary[name] = {};
-            if (!summary[name][dest]) summary[name][dest] = 0;
-            summary[name][dest] += qty;
-        });
-
-        const excelData = [];
-        Object.keys(summary).sort().forEach(name => {
-            Object.keys(summary[name]).sort().forEach(dest => {
-                const remain = summary[name][dest];
-                if (remain > 0) {
-                    excelData.push({
-                        품목명: name,
-                        제공처: dest,
-                        미반납수량: remain
-                    });
-                }
-            });
-        });
-
-        if (excelData.length === 0) {
-            alert("현재 미반납 항목이 없습니다!");
-            return;
-        }
-
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.json_to_sheet(excelData);
-        ws['!cols'] = [{ wch: 35 }, { wch: 25 }, { wch: 15 }];
-        XLSX.utils.book_append_sheet(wb, ws, "미반납현황");
-        XLSX.writeFile(wb, `SKY_미반납현황_${getToday()}.xlsx`);
+        const {start, end} = getViewRange();
+        const rows = stockMovements().filter(row => row.date >= start && row.date <= end && !isStockDefect(row)).map(row => ({
+            날짜:row.date, 품목명:row.name, 구분및제공처:row.dest, 수량:row.qty,
+            출고재고:row.origin === 'refund' ? '반품 보관분' : '판매 가능 재고'
+        }));
+        if (!rows.length) return alert('조회 기간에 출고 내역이 없습니다.');
+        const book = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), '샘플 및 교환');
+        XLSX.writeFile(book, 'SKY_샘플교환_' + end + '.xlsx');
     }
 
     function exportData() {
         const backup = {
             master: db_master,
-            map: db_map,
+
             history: db_history,
             inHistory: db_in_history,
             sampleHistory: db_sample_history,
             adjustHistory: db_adjust_history,
+            aliases: db_aliases,
             exportedAt: new Date().toISOString()
         };
 
@@ -2433,23 +2714,22 @@
             const text = await file.text();
             const data = JSON.parse(text);
 
+            if (isSaving) return;
             saveStateForUndo();
-
-            db_master = data.master || [];
-            db_map = data.map || [];
-            db_history = data.history || [];
-            db_in_history = data.inHistory || [];
-            db_sample_history = data.sampleHistory || [];
-            db_adjust_history = data.adjustHistory || [];
-
-            await saveToCloud();
-            addLog("백업 복구 완료", "success");
+            applyData(data);
+            if (await saveToCloud()) addLog('백업 복구 완료', 'success');
         } catch (e) {
             alert("백업 파일 복구 실패");
             console.error(e);
         }
 
         event.target.value = "";
+    }
+
+    if (inSheet) loadFromCloud();
+    else {
+        document.getElementById('loginOverlay').hidden = false;
+        document.getElementById('loginPin').focus();
     }
 </script>
 </body>
