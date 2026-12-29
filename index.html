@@ -660,7 +660,31 @@
         .inventory-scroll table { min-width:680px; }
         #movementOriginField[hidden] { display:none; }
         .operation-nav button { flex-basis:76px; }
-        #excelIssues { white-space:pre-wrap; max-height:180px; overflow:auto; font-size:13px; color:#963b1a; }
+        #excelReview { width:min(850px,95vw); padding:22px; border:0; border-radius:22px; color:#1d1d1f; box-shadow:0 15px 70px #172d4833; }
+        #excelReview::backdrop { background:#10182855; backdrop-filter:blur(4px); }
+        #excelReview h2 { margin:0 0 6px; font-size:21px; }
+        #reviewInfo, #reviewTotal { font-size:14px; color:#495369; margin:6px 0 12px; }
+        #reviewRows { max-height:55vh; overflow:auto; border-block:1px solid #e3e5eb; }
+        .review-line { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 80px auto; align-items:center; gap:10px; padding:12px 6px; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+        .review-line + .review-line { border-top:1px solid #eee; }
+        .review-line strong { color:#677285; margin-right:4px; }
+        .review-line small { display:none; color:#a34109; font-size:12px; }
+        .review-line.invalid { background:#fff8ee; }
+        .review-line.invalid small { display:block; }
+        .review-line.skipped { opacity:.6; }
+        .review-line > input { width:100%; min-width:0; margin:0; font-size:14px; padding:10px 8px; border-radius:10px; border:1px solid #d7dae1; }
+        .review-line label { margin:0; display:flex; align-items:center; white-space:nowrap; gap:4px; cursor:pointer; }
+        .review-line input[type=checkbox] { margin:0; width:16px; height:16px; }
+        .review-actions { display:flex; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+        #reviewTotal { margin:0 auto 0 0; }
+        .review-actions button { cursor:pointer; border:0; background:#eff1f5; color:#222; padding:11px 18px; border-radius:12px; font-weight:600; }
+        #reviewSave { background:#0071e3; color:white; }
+        #reviewSave:disabled { opacity:.45; cursor:default; }
+        @media(max-width:680px) {
+            #excelReview { padding:15px; }
+            .review-line { grid-template-columns:minmax(0,1fr) 66px auto; gap:7px; }
+            .review-line > div, #reviewTotal { grid-column:1/-1; width:100%; }
+        }
         #startError { padding:24px; text-align:center; }
         .single-layout { grid-template-columns:minmax(260px, 1fr) minmax(0, 2fr); }
         @media(max-width:850px) { .single-layout { grid-template-columns:1fr; } }
@@ -694,6 +718,17 @@
     </style>
 </head>
 <body>
+<dialog id="excelReview" aria-labelledby="reviewTitle">
+    <h2 id="reviewTitle">엑셀 판매 내역 확인</h2>
+    <p id="reviewInfo"></p>
+    <datalist id="reviewNames"></datalist>
+    <div id="reviewRows"></div>
+    <div class="review-actions">
+        <strong id="reviewTotal" aria-live="polite"></strong>
+        <button type="button" onclick="document.getElementById('excelReview').close()">취소</button>
+        <button type="button" id="reviewSave">판매 반영</button>
+    </div>
+</dialog>
 
 <main id="loginOverlay" hidden>
     <form id="loginBox" onsubmit="login(event)">
@@ -898,12 +933,11 @@
                         </div>
 
                         <div class="sale-import">
-                            <p class="operation-help">엑셀은 위 판매처로 일괄 반영합니다. 비워 두면 파일명에서 판매처를 찾습니다.</p>
-                            <div id="excelIssues" role="status"></div>
+                            <p class="operation-help">판매처를 비우면 파일명으로 찾습니다. 엑셀을 불러온 뒤 품목과 수량을 확인하고 판매를 반영하세요.</p>
                         </div>
                         <div class="action-row">
                             <input type="file" id="exFile" accept=".xlsx, .xls, .csv" style="flex:3;">
-                            <button class="btn" style="background:var(--secondary); color:white; flex:1;" onclick="loadExcel()">엑셀 일괄반영</button>
+                            <button class="btn" style="background:var(--secondary); color:white; flex:1;" onclick="loadExcel()">엑셀 불러오기</button>
                         </div>
 
                     </section>
@@ -1624,22 +1658,195 @@
     document.getElementById('aliasSource').addEventListener('input', renderAliases);
     document.getElementById('aliasItem').addEventListener('change', renderAliases);
 
-    function findExcelProduct(catalog, title, option, aliases = new Map()) {
+    function excelHeader(rows) {
+        const quantityNames = ['수량','주문수량','주문상품수량','구매수량','구매수(수량)','결제수량',
+            '상품수량','배송수량','출고수량','구매개수','판매수량','발주수량','주문개수','개수','qty','quantity'];
+        let fallback;
+        for (let index = 0; index < Math.min(rows.length, 30); index++) {
+            const keys = rows[index].map(normalizeProduct);
+            const first = alternatives => {
+                for (const key of alternatives) {
+                    const col = keys.indexOf(key);
+                    if (col >= 0) return col;
+                }
+                return -1;
+            };
+            let title = first(['상품명','주문상품명','품목명','제품명','컴퓨존제품명','상품정보']);
+            if (title < 0) title = keys.findIndex(key => /상품명|품목명|제품명|상품정보/.test(key) && !/id|협력사|코드|옵션/.test(key));
+            if (title < 0) continue;
+            let option = first(['옵션정보','선택옵션','옵션내용','옵션명','옵션','상품옵션']);
+            if (option < 0) option = keys.findIndex(key => /옵션/.test(key) && !/id|코드|금액|가격|번호|수량|여부|유형/.test(key));
+            // 수량클레임 여부, 취소수량 등은 판매 수량이 아니다.
+            let quantity = first(quantityNames);
+            if (quantity < 0) quantity = keys.findIndex(key =>
+                quantityNames.includes(key.replace(/(?:\(개\)|\(ea\)|개|ea|\*|필수)$/, '')));
+            const fields = {index, title, option, quantity, order:first(['주문번호']), product:first(['상품번호']), kind:first(['상품종류','상품유형'])};
+            if (quantity >= 0) return fields;
+            if (!fallback) fallback = fields;
+        }
+        return fallback;
+    }
+
+    function excelQuantity(value) {
+        const text = String(value ?? '').normalize('NFKC').trim().replace(/\s*(개|EA)$/i, '').trim();
+        if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.0+)?$/.test(text)) return null;
+        const qty = Number(text.replace(/,/g, ''));
+        return Number.isSafeInteger(qty) && qty > 0 ? qty : null;
+    }
+
+    function cableLengths(text) {
+        return new Set(Array.from(text.matchAll(/(\d+(?:\.\d+)?)\s*(cm|mm|m|미터)(?![a-z])/gi),
+            ([,num,unit]) => Math.round(Number(num) * ({mm:1,cm:10}[unit.toLowerCase()] || 1000))));
+    }
+
+    function findExcelProduct(catalog, title, option = '', aliases = new Map()) {
         const full = normalizeProduct(title + ' ' + option);
         const target = aliases.get(full) || aliases.get(normalizeProduct(title));
         if (target) return catalog.find(row => row.item.name === target)?.item || null;
         const exact = catalog.filter(row => row.key === full);
         if (exact.length) return exact.length === 1 ? exact[0].item : null;
+
+        // Cable listings often separate the model, extension type and selected length.
+        if (full.includes('연장')) {
+            const lengths = cableLengths(normalizeProduct(option));
+            const sizes = lengths.size ? lengths : cableLengths(full);
+            const variants = catalog.filter(row => {
+                const model = row.key.match(/^(.+?)연장\d+(?:\.\d+)?(?:cm|mm|m|미터)$/)?.[1];
+                return model && full.includes(model);
+            });
+            if (variants.length) {
+                const hits = variants.filter(row => sizes.has([...cableLengths(row.key)][0]));
+                return sizes.size === 1 && hits.length === 1 ? hits[0].item : null;
+            }
+        }
         const candidates = catalog.filter(row => full.includes(row.key));
         const specific = candidates.filter(row => !candidates.some(other =>
             other.key !== row.key && other.key.includes(row.key)));
         return specific.length === 1 ? specific[0].item : null;
     }
 
+    const accessoryTerms = new Map([
+        ['스피커','speaker'], ['케이스','case'], ['도수프레임','도수렌즈']
+    ]);
+
+    function matchAccessory(catalog, row, parent) {
+        const term = normalizeProduct(row.option.replace(/^.*?추가\s*구성(?:상품)?\s*[:：]\s*/, '') || row.title);
+        const name = accessoryTerms.get(term) || term;
+        if (!name || !parent) return null;
+        const model = normalizeProduct(parent.name);
+        const hits = catalog.filter(entry => {
+            if (entry.item === parent) return false;
+            const words = entry.key.replace(/스피커/g,'speaker').replace(/케이스/g,'case').replace(/도수프레임/g,'도수렌즈');
+            if (!words.endsWith(name)) return false;
+            const prefix = words.slice(0, -name.length);
+            return prefix.length >= 2 && model.startsWith(prefix);
+        });
+        const exact = hits.filter(entry => entry.key.startsWith(model));
+        return exact.length === 1 ? exact[0].item : hits.length === 1 ? hits[0].item : null;
+    }
+
+    function parseSalesRows(rawData, fields, catalog, aliases) {
+        const records = [];
+        const parents = new Map();
+        for (let i = fields.index + 1; i < rawData.length; i++) {
+            const cell = col => String(rawData[i]?.[col] ?? '').trim();
+            const title = cell(fields.title);
+            if (!title || /^(?:총)?합계$|^소계$/.test(normalizeProduct(title))) continue;
+            const option = cell(fields.option);
+            const group = cell(fields.order) && cell(fields.product)
+                ? JSON.stringify([cell(fields.order),cell(fields.product)]) : null;
+            const extra = /추가\s*구성/.test(cell(fields.kind)) || /^추가\s*구성(?:상품)?\s*[:：]/.test(option);
+            const item = findExcelProduct(catalog, title, option, aliases);
+            const linked = aliases.has(normalizeProduct(title + ' ' + option)) || aliases.has(normalizeProduct(title));
+            const rawQty = cell(fields.quantity);
+            records.push({line:i+1,title,option,group,extra,linked,item,rawQty,qty:excelQuantity(rawQty)});
+            if (group && !extra && item) {
+                if (!parents.has(group)) parents.set(group, new Set());
+                parents.get(group).add(item);
+            }
+        }
+        // Smart Store can list add-ons above their parent. Never infer from an adjacent order.
+        for (const row of records) {
+            const group = parents.get(row.group);
+            if (!row.extra || row.linked || !group?.size) continue;
+            if (group.has(row.item)) row.item = null;
+            if (!row.item && group.size === 1) row.item = matchAccessory(catalog, row, [...group][0]);
+        }
+        return records;
+    }
+
+    function reviewSalesRows(records, source, catalog, quantityFound) {
+        const dialog = document.getElementById('excelReview');
+        const rows = document.getElementById('reviewRows');
+        const names = new Map(catalog.map(({item}) => [item.name, item]));
+        document.getElementById('reviewNames').replaceChildren(...[...names.keys()].sort((a,b) => a.localeCompare(b,'ko'))
+            .map(name => new Option(name, name)));
+        const unresolved = records.filter(row => !row.item || !row.qty).length;
+        document.getElementById('reviewInfo').textContent = source + ' · ' + records.length + '행 중 확인 필요 ' + unresolved + '행'
+            + (quantityFound ? '' : ' · 수량 열을 찾지 못했습니다. 수량을 직접 입력해 주세요.');
+        rows.innerHTML = records.map(row => {
+            return '<div class="review-line"><div><strong>' + row.line + '행</strong> ' + escapeHtml(row.title)
+                + (row.option ? ' · ' + escapeHtml(row.option) : '') + '<small></small></div>'
+                + '<input list="reviewNames" aria-label="' + row.line + '행 재고 품목" placeholder="품목 선택 또는 검색" value="' + escapeHtml(row.item?.name || '') + '">'
+                + '<input type="number" aria-label="' + row.line + '행 수량" min="1" step="1" placeholder="수량" value="' + (row.qty || '') + '">'
+                + '<label><input type="checkbox"> 제외</label></div>';
+        }).join('');
+        const lines = [...rows.children].map((line, i) => {
+            const [name, count, skip] = line.querySelectorAll('input');
+            return {line,name,count,skip,hint:line.querySelector('small'),raw:records[i].rawQty};
+        });
+        const save = document.getElementById('reviewSave');
+        const summary = document.getElementById('reviewTotal');
+        const calculate = () => {
+            const pending = new Map();
+            let bad = 0, total = 0, excluded = 0;
+            for (const {line,name,count,skip,hint,raw} of lines) {
+                const item = names.get(name.value) || names.get(name.value.trim());
+                const qty = excelQuantity(count.value);
+                name.disabled = count.disabled = skip.checked;
+                const invalid = !skip.checked && (!item || !qty);
+                line.classList.toggle('invalid', invalid);
+                line.classList.toggle('skipped', skip.checked);
+                if (skip.checked) { excluded++; continue; }
+                if (invalid) {
+                    hint.textContent = [!item && '품목을 목록에서 선택하세요', !qty && ('수량을 확인하세요 (원본 ' + (raw || '빈칸') + ')')]
+                        .filter(Boolean).join(' · ');
+                    bad++;
+                    continue;
+                }
+                pending.set(item, (pending.get(item) || 0) + qty);
+                total += qty;
+            }
+            summary.textContent = pending.size + '개 품목 · 총 ' + total + '개 · 제외 ' + excluded + '행'
+                + (bad ? ' · 미확인 ' + bad + '행' : '');
+            save.disabled = !!bad || !pending.size || !Number.isSafeInteger(total);
+            return {pending, excluded};
+        };
+        rows.oninput = calculate;
+        calculate();
+        return new Promise(resolve => {
+            let result = null;
+            save.onclick = () => {
+                const current = calculate();
+                if (save.disabled) return;
+                result = current;
+                dialog.close();
+            };
+            dialog.onclose = () => {
+                rows.replaceChildren();
+                rows.oninput = save.onclick = dialog.onclose = null;
+                resolve(result);
+            };
+            dialog.showModal();
+            rows.scrollTop = 0;
+            rows.querySelector('.invalid input')?.focus();
+        });
+    }
+
     function loadExcel() {
         if (isSaving) return;
         const inputVersion = version;
-        document.getElementById('excelIssues').textContent = '';
+        if (document.getElementById('excelReview').open) return;
         const fileInput = document.getElementById('exFile');
         const file = fileInput.files[0];
         if (!file) {
@@ -1723,90 +1930,28 @@
                     return;
                 }
 
-                let applyCount = 0;
-                let failNames = new Set();
-                let parsedRows = 0;
-                let headerRowIdx = -1;
-                let titleColIdx = -1;
-                let qtyColIdx = -1;
-                let optColIdx = -1;
-
-                for (let i = 0; i < Math.min(30, rawData.length); i++) {
-                    const row = rawData[i];
-                    if (!row || row.length === 0) continue;
-
-                    let tIdx = -1, oIdx = -1, qIdx = -1;
-
-                    // 헤더 행 전체를 끝까지 스캔 (수량이 상품명보다 뒤에 있어도 찾도록)
-                    for (let j = 0; j < row.length; j++) {
-                        const cellVal = String(row[j]).replace(/\s+/g, '');
-                        if (tIdx === -1 && cellVal.match(/상품명|주문상품명|품목명|상품정보|제품명|컴퓨존제품명/) && !cellVal.match(/ID/) && !cellVal.match(/협력사|코드/)) tIdx = j;
-                        if (oIdx === -1 && cellVal.match(/옵션|옵션명|선택옵션|옵션내용/) && !cellVal.match(/ID/)) oIdx = j;
-                        if (qIdx === -1 && cellVal.match(/^수량$|^수량[^금]|주문수량|구매수량|구매수\(수량\)|결제수량|상품수량|주문상품수량|배송수량|출고수량|구매개수|수량\(개\)|수량개/) && !cellVal.match(/금액|재고/)) qIdx = j;
-                    }
-
-                    if (tIdx !== -1) {
-                        titleColIdx = tIdx;
-                        optColIdx = oIdx;
-                        qtyColIdx = qIdx;
-                        headerRowIdx = i;
-                        addLog(`헤더 감지: ${i+1}행 / 상품명:${tIdx+1}열 / 수량:${qIdx !== -1 ? qIdx+1+'열' : '미감지'}`, "info");
-                        if (qIdx === -1) addLog("수량 컬럼을 못 찾아 기본 1개로 반영합니다.", "warning");
-                        break;
-                    }
-                }
-
-                if (titleColIdx === -1) {
-                    addLog("상품명 컬럼을 찾지 못했습니다.", "danger");
-                    fileInput.value = "";
+                const fields = excelHeader(rawData);
+                if (!fields) {
+                    addLog('상품명 열을 찾지 못했습니다.', 'danger');
                     return;
                 }
-
-                const pending = new Map();
+                const qtyLabel = fields.quantity >= 0 ? (fields.quantity + 1) + '열' : '미감지';
+                addLog('헤더 ' + (fields.index + 1) + '행 · 상품명 ' + (fields.title + 1) + '열 · 수량 ' + qtyLabel, 'info');
                 const catalog = db_master.map(item => ({item, key:normalizeProduct(item.name)})).filter(row => row.key);
-
-                for (let i = headerRowIdx + 1; i < rawData.length; i++) {
-                    const row = rawData[i];
-                    if (!row) continue;
-
-                    const rawTitle = row[titleColIdx];
-                    if (!rawTitle || !String(rawTitle).trim()) continue;
-                    parsedRows++;
-
-                    const title = String(rawTitle).trim();
-                    const opt = optColIdx !== -1 && row[optColIdx] ? String(row[optColIdx]).trim() : "";
-                    const fullTitle = opt ? `${title} ${opt}` : title;
-
-                    let column = qtyColIdx;
-                    if (column === -1 && source === '네이버' && row[26] !== undefined) column = 26;
-                    if (column === -1 && source === '쿠팡' && row[22] !== undefined) column = 22;
-                    const qty = column < 0 ? 1 : Number(String(row[column] ?? '').replace(/,/g, '').replace(/개$/, '').trim());
-                    const item = findExcelProduct(catalog, title, opt, aliases);
-                    if (!item || !Number.isSafeInteger(qty) || qty < 1) {
-                        const issue = item ? '수량 확인' : '품목 없음 또는 중복';
-                        failNames.add((i + 1) + '행 · ' + issue + ' · ' + fullTitle);
-                        continue;
-                    }
-                    pending.set(item, (pending.get(item) || 0) + qty);
-                    applyCount += qty;
-                }
-                const issues = [...failNames];
-                document.getElementById('excelIssues').textContent = issues.join('\n');
-                if (!pending.size) {
-                    addLog('자동 인식한 품목이 없습니다. 엑셀 내용을 확인하세요.', 'warning');
+                const records = parseSalesRows(rawData, fields, catalog, aliases);
+                if (!records.length) {
+                    addLog('상품명 아래에 판매 행이 없습니다.', 'warning');
                     return;
                 }
-                const summary = [...pending].map(([item, qty]) => item.name + ' ' + qty + '개');
-                const preview = [source + ' · ' + parsedRows + '행 중 ' + issues.length + '행 제외',
-                    ...summary.slice(0, 12), ...(summary.length > 12 ? ['외 ' + (summary.length - 12) + '개 품목'] : []),
-                    '총 ' + applyCount + '개를 판매로 저장할까요?'];
-                if (!confirm(preview.join('\n'))) return;
-                if (inputVersion !== version || isSaving || selectedSource !== document.getElementById('saleSource').value.trim()) {
-                    alert('데이터가 갱신되었습니다. 파일을 다시 반영하세요.');
+                const review = await reviewSalesRows(records, source, catalog, fields.quantity >= 0);
+                if (!review) return;
+                if (inputVersion !== version || isSaving || selectedSource !== document.getElementById('saleSource').value.trim()
+                    || fileInput.files[0] !== file || ![...review.pending.keys()].every(item => db_master.includes(item))) {
+                    alert('재고나 업로드 정보가 바뀌었습니다. 파일을 다시 확인하세요.');
                     return;
                 }
-                if (!await commitSales(pending, source)) return;
-                if (issues.length) addLog(issues.length + '행 제외', 'warning');
+                if (!await commitSales(review.pending, source)) return;
+                if (review.excluded) addLog(review.excluded + '행 제외', 'warning');
                 fileInput.value = "";
             } catch (err) {
                 addLog("엑셀 처리 실패: " + err.message, "danger");
